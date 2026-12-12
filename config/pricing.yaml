@@ -1,0 +1,10 @@
+# LeakGuard 내부 단가표 (가정). Solid Cloud 는 요금이 없어 비용은 이 값으로 추정한다.
+# 단위: 원/시간. 월 비용 = 시간당 x 730
+currency: KRW
+compute:
+  Small: 70      # 1 vCPU / 2GB
+  Medium: 140    # 2 vCPU / 4GB
+  Large: 280     # 4 vCPU / 8GB
+storage_per_gb: 0.3   # 디스크는 VM 이 꺼져 있거나 어디에도 안 붙어 있어도 계속 과금
+public_ip: 7          # 어디에도 안 붙은 공인 IP 도 과금
+# 정지된 VM 은 compute 요금 없이 디스크 요금만 낸다 (20GB x 0.3 = 6)

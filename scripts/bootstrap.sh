@@ -6,6 +6,8 @@ cd "$(dirname "$0")"
 SECONDS=0
 : "${REPL_PASSWORD:?source ~/.leakguard.env 를 먼저 하세요}"
 : "${KEEPALIVED_PASS:?source ~/.leakguard.env 를 먼저 하세요}"
+: "${APP_DB_PASSWORD:?source ~/.leakguard.env 를 먼저 하세요}"
+: "${WORKER_DB_PASSWORD:?source ~/.leakguard.env 를 먼저 하세요}"
 IPRE='[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+'
 ALL=$( { (cd ../terraform && terraform output -json); (cd ../terraform/sandbox && terraform output -json 2>/dev/null) || true; } | grep -oE "$IPRE" | sort -u)
 
@@ -20,6 +22,7 @@ for h in $ALL; do
 done
 
 echo "[1/6] DB 복제";            ./setup-replication.sh
+echo "[1+/6] 장부 꾸미기";        ./setup-db.sh
 echo "[2/6] DB VIP";             ./setup-vip.sh
 echo "[3/6] 정문 Nginx";         ./setup-lb.sh on placeholder
 echo "[4/6] CCTV";               ./setup-monitoring.sh
