@@ -23,6 +23,7 @@ scripts/bootstrap.sh                                                # 복제 →
 | `scripts/setup-replication.sh` | MariaDB 주(db-1) → 복제(db-2) |
 | `scripts/setup-db.sh` | 장부: 스키마, 최소 권한 DB 계정, 모의 자원 4,000건, 보호 목록(before) |
 | `scripts/setup-vip.sh` | Keepalived VIP 192.168.77.10 (유니캐스트, MariaDB 상태 감시) |
+| `scripts/deploy-api.sh` | 대시보드 API(Flask+gunicorn) 배치, 비밀은 /etc/leakguard/api.env (root 600) |
 | `scripts/setup-lb.sh` | Nginx 분산·헬스체크·proxy_cache (`off` 로 캐시 끄기) |
 | `scripts/setup-monitoring.sh` | Prometheus·Alertmanager·Grafana, 알림 규칙 |
 | `scripts/harden-ssh.sh` | SSH 비밀번호 접속 끄기 (키로만) |

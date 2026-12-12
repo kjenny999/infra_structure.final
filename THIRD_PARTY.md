@@ -15,3 +15,7 @@
 | Grafana | 13.4.0 (Grafana 공식 apt 저장소) | AGPL-3.0 | https://github.com/grafana/grafana |
 | Grafana 대시보드 1860 (Node Exporter Full) | 2026-10-31 갱신판 | Apache-2.0 | https://grafana.com/grafana/dashboards/1860 |
 | Python (http.server, 4단계 임시 백엔드) | 3.12 (Ubuntu 패키지) | PSF-2.0 | https://www.python.org |
+| Flask | 3.0.3 | BSD-3-Clause | https://github.com/pallets/flask |
+| PyMySQL | 1.1.1 | MIT | https://github.com/PyMySQL/PyMySQL |
+| prometheus-client (Python) | 0.20.0 | Apache-2.0 | https://github.com/prometheus/client_python |
+| gunicorn | 22.0.0 | MIT | https://github.com/benoitc/gunicorn |

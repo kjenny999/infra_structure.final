@@ -1,0 +1,16 @@
+# LeakGuard 대시보드 API (상담 창구), :8000
+[Unit]
+Description=LeakGuard dashboard API on :8000
+After=network-online.target lg-vip-route.service
+Wants=network-online.target
+
+[Service]
+User=leakguard
+WorkingDirectory=/opt/leakguard/api
+EnvironmentFile=/etc/leakguard/api.env
+ExecStart=/opt/leakguard/api/venv/bin/gunicorn --workers 1 --threads 8 --bind 0.0.0.0:8000 app:app
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

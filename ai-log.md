@@ -15,3 +15,4 @@
 | 2026-12-13 | (측정 기록) InstanceDown 알림 감지 시간 | k6-1 node_exporter 정지 __:__:__ UTC → Firing __:__:__ UTC (약 __초) | 규칙 for: 30s + 수집 간격 15s 이라 최대 약 45초가 정상 |
 | 2026-12-13 | 원상복구 스크립트(bootstrap.sh), SSH 비밀번호 끄기(harden-ssh.sh), README 재현 절차, THIRD_PARTY 정리 | 본 단지 destroy → apply → bootstrap 후 curl 로 분산·캐시 확인, 비밀번호 SSH 시도 시 Permission denied (publickey) | (있으면 기록) |
 | 2026-12-13 | DB 스키마(resources·protected·actions·audit_log), 모의 자원 4,000건 seed, 내부 단가표, 최소 권한 계정, setup-db.sh | db-2 에서 건수(2400/1200/400, 방치 약 5%)와 보호 목록 4건 확인, lg_worker 로 protected DELETE 시 ERROR 1142 거부 확인 | (있으면 기록) |
+| 2026-12-13 | 대시보드 API(Flask, /api/teams/cost·/api/summary·/healthz·/metrics), systemd 근무표, deploy-api.sh, 에러율 알림 규칙 | 각 app 에서 healthz ok·200, lb 경유 X-Served-By 번갈아·MISS→HIT, Prometheus targets 12개 up | (있으면 기록) |

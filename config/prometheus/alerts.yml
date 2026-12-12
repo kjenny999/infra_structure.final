@@ -17,3 +17,13 @@ groups:
           severity: warning
         annotations:
           summary: "{{ $labels.name }} CPU 90% 초과 (2분 이상)"
+
+  - name: leakguard-api
+    rules:
+      - alert: ApiErrorRateHigh
+        expr: sum(rate(lg_http_requests_total{status=~"5.."}[1m])) / clamp_min(sum(rate(lg_http_requests_total[1m])), 0.001) > 0.05
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "대시보드 에러율 5% 초과 ({{ $value | humanizePercentage }})"

@@ -48,6 +48,11 @@ YAML
   target localhost lg-mon-1
   if [ -n "$ATT" ]; then target "$ATT" lg-attacker-1; fi
   if [ -n "$K6" ]; then target "$K6" lg-k6-1; fi
+  echo "  - job_name: api"
+  echo "    static_configs:"
+  i=1; for h in $APPS; do
+    printf "      - targets: ['%s:8000']\n        labels:\n          name: '%s'\n" "$h" "lg-app-$i"; i=$((i+1))
+  done
 } > "$TMP"
 
 echo "[2/4] mon-1 에 보내기"

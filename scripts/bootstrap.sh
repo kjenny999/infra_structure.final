@@ -24,7 +24,8 @@ done
 echo "[1/6] DB 복제";            ./setup-replication.sh
 echo "[1+/6] 장부 꾸미기";        ./setup-db.sh
 echo "[2/6] DB VIP";             ./setup-vip.sh
-echo "[3/6] 정문 Nginx";         ./setup-lb.sh on placeholder
+echo "[3/6] 창구 배치";         ./deploy-api.sh
+echo "[3+/6] 정문 Nginx";       ./setup-lb.sh on
 echo "[4/6] CCTV";               ./setup-monitoring.sh
 echo "[5/6] SSH 비밀번호 끄기";  ./harden-ssh.sh
 echo "[6/6] 방화벽 (마지막)";    ./setup-firewall.sh
