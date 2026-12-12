@@ -8,3 +8,5 @@
 | 2026-12-13 | MariaDB 주-복제 설정과 setup-replication.sh | SHOW SLAVE STATUS, db-1 쓰기 → db-2 읽기로 확인 | (있으면 기록) |
 | 2026-12-13 | Keepalived VIP(유니캐스트, MariaDB 상태 감시)와 setup-vip.sh | worker에서 1초 간격 nc로 MariaDB 정지 시 페일오버 시간 측정 | 3주차 기본(멀티캐스트) 대신 Shared Network 공용 환경을 고려해 유니캐스트로 변경 |
 | 2026-12-13 | Nginx 로드밸런서·헬스체크·proxy_cache와 setup-lb.sh, 4단계용 임시 백엔드 | curl로 번갈아 분산, MISS→HIT, app-2 정지 시 200 유지 확인 | (있으면 기록) |
+| 2026-12-13 | 서버 주소 확인 명령 안내 | 실행 결과 Error: Unexpected argument | terraform output 은 이름을 하나만 받는데 두 개(lb_ip app_ips)를 한 번에 넣은 명령을 제시함 → 하나씩 나눠 실행 |
+| 2026-12-13 | Nginx 로드밸런서 설정 틀(lb.conf.tmpl)과 적용 스크립트(setup-lb.sh) 작성 | 스크립트가 적용 전에 nginx -t 로 문법 검사 → 실패 확인, lb.conf 3번째 줄 확인 | 틀의 주석에 치환 자리표시({{UPSTREAM_SERVERS}})를 적어 두어, sed 가 주석 속 자리표시까지 서버 목록으로 바꿈 → 주석이 끊기고 server 줄이 upstream 블록 밖에 놓여 nginx -t 실패. 주석에서 자리표시를 지우고 재적용. reload 전에 nginx -t 를 거치게 한 덕분에 서비스 중단은 없었음 |
