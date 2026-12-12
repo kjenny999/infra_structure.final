@@ -53,6 +53,9 @@ YAML
   i=1; for h in $APPS; do
     printf "      - targets: ['%s:8000']\n        labels:\n          name: '%s'\n" "$h" "lg-app-$i"; i=$((i+1))
   done
+  echo "  - job_name: broker"
+  echo "    static_configs:"
+  printf "      - targets: ['%s:9000']\n        labels:\n          name: 'lg-broker-1'\n" "$BROKER"
 } > "$TMP"
 
 echo "[2/4] mon-1 에 보내기"

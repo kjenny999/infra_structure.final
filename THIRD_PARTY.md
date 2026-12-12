@@ -19,3 +19,6 @@
 | PyMySQL | 1.1.1 | MIT | https://github.com/PyMySQL/PyMySQL |
 | prometheus-client (Python) | 0.20.0 | Apache-2.0 | https://github.com/prometheus/client_python |
 | gunicorn | 22.0.0 | MIT | https://github.com/benoitc/gunicorn |
+| PyYAML | 6.0.2 | MIT | https://github.com/yaml/pyyaml |
+| requests | 2.32.3 | Apache-2.0 | https://github.com/psf/requests |
+| cs (CloudStack Python 클라이언트) | (설치된 버전) | BSD-3-Clause | https://github.com/exoscale/cs |

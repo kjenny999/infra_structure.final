@@ -1,0 +1,9 @@
+# LeakGuard broker 허용 목록 (7주차 B2: sudoers 명령 화이트리스트와 같은 원리)
+# 여기 적힌 동작만 대신 실행한다. 나머지는 전부 403.
+allowed_actions:
+  - list_vms        # 자원 조회 (스캔에 필요)
+  - list_volumes
+  - stop_vm         # 정지까지만 (삭제는 사람 승인)
+  - delete_volume   # 어디에도 안 붙은 lg- 데이터 디스크만
+# 서비스 인프라 VM: 정지도 거부한다. deploy-broker.sh 가 terraform output infra_vm_names 로 채운다.
+deny_vm_names: []

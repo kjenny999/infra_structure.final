@@ -58,7 +58,7 @@ apply db-2 "$DB2" "$(anyp "$DB1") $DBR $(mon9100)"
 apply worker "$WORKER" "$(mon9100)"
 
 # broker: worker 에게만 9000 (S4 개선의 핵심)
-apply broker "$BROKER" "$(tcp "$WORKER" 9000) $(mon9100)"
+apply broker "$BROKER" "$(tcp "$WORKER" 9000) $(mon9100) $([ -n "$MON" ] && tcp "$MON" 9000)"
 
 # mon: 내 PC 에게만 Prometheus·Grafana 화면
 [ -n "$MON" ] && apply mon "$MON" "$(tcp "$ADMIN_NET" 9090) $(tcp "$ADMIN_NET" 3000)"

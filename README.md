@@ -24,6 +24,9 @@ scripts/bootstrap.sh                                                # 복제 →
 | `scripts/setup-db.sh` | 장부: 스키마, 최소 권한 DB 계정, 모의 자원 4,000건, 보호 목록(before) |
 | `scripts/setup-vip.sh` | Keepalived VIP 192.168.77.10 (유니캐스트, MariaDB 상태 감시) |
 | `scripts/deploy-api.sh` | 대시보드 API(Flask+gunicorn) 배치, 비밀은 /etc/leakguard/api.env (root 600) |
+| `scripts/deploy-broker.sh` | 열쇠 경비실: 클라우드 키는 broker 에만, 허용 목록·토큰 15분·감사 로그 |
+| `scripts/deploy-worker.sh [after\|before]` | 청소 직원: after(기본)=broker 경유·fail-closed·차단기, before=시나리오 재현용 |
+| `scripts/put-secret.sh` | 비밀을 서버 파일 하나에 root 600 으로 (Terraform·저장소 미경유) |
 | `scripts/setup-lb.sh` | Nginx 분산·헬스체크·proxy_cache (`off` 로 캐시 끄기) |
 | `scripts/setup-monitoring.sh` | Prometheus·Alertmanager·Grafana, 알림 규칙 |
 | `scripts/harden-ssh.sh` | SSH 비밀번호 접속 끄기 (키로만) |

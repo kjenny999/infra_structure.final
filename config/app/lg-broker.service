@@ -1,0 +1,16 @@
+# LeakGuard 열쇠 경비실(broker), :9000. 토큰을 메모리에 두므로 프로세스는 1개.
+[Unit]
+Description=LeakGuard key broker on :9000
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=leakguard
+WorkingDirectory=/opt/leakguard/broker
+EnvironmentFile=/etc/leakguard/broker.env
+ExecStart=/opt/leakguard/broker/venv/bin/gunicorn --workers 1 --threads 4 --bind 0.0.0.0:9000 broker:app
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

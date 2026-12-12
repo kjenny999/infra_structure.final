@@ -27,3 +27,30 @@ groups:
           severity: critical
         annotations:
           summary: "대시보드 에러율 5% 초과 ({{ $value | humanizePercentage }})"
+
+  - name: leakguard-security
+    rules:
+      - alert: BrokerDeniedBurst
+        expr: sum(increase(lg_broker_requests_total{result=~"401|403"}[5m])) >= 10
+        labels:
+          severity: critical
+        annotations:
+          summary: "broker 거부 5분간 {{ $value | humanize }}건 (유출 자격증명 사용 의심)"
+      - alert: WorkerHalted
+        expr: lg_worker_halted == 1
+        labels:
+          severity: critical
+        annotations:
+          summary: "청소 직원 정리 중단 (보호 목록을 읽을 수 없음, fail-closed)"
+      - alert: WorkerBreakerTripped
+        expr: lg_worker_breaker_tripped == 1
+        labels:
+          severity: critical
+        annotations:
+          summary: "대량 삭제 차단기 작동"
+      - alert: CloudVmCountJump
+        expr: delta(lg_worker_cloud_vms[5m]) >= 2
+        labels:
+          severity: warning
+        annotations:
+          summary: "lg- VM 이 5분 사이 {{ $value }}대 늘어남 (비용 폭탄 의심)"

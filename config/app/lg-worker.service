@@ -1,0 +1,16 @@
+# LeakGuard 청소 직원. 모드와 비밀은 /etc/leakguard/worker.env (root 600)
+[Unit]
+Description=LeakGuard cleanup worker
+After=network-online.target lg-vip-route.service
+Wants=network-online.target
+
+[Service]
+User=leakguard
+WorkingDirectory=/opt/leakguard/worker
+EnvironmentFile=/etc/leakguard/worker.env
+ExecStart=/opt/leakguard/worker/venv/bin/python -u worker.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

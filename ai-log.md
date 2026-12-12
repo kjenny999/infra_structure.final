@@ -16,3 +16,4 @@
 | 2026-12-13 | 원상복구 스크립트(bootstrap.sh), SSH 비밀번호 끄기(harden-ssh.sh), README 재현 절차, THIRD_PARTY 정리 | 본 단지 destroy → apply → bootstrap 후 curl 로 분산·캐시 확인, 비밀번호 SSH 시도 시 Permission denied (publickey) | (있으면 기록) |
 | 2026-12-13 | DB 스키마(resources·protected·actions·audit_log), 모의 자원 4,000건 seed, 내부 단가표, 최소 권한 계정, setup-db.sh | db-2 에서 건수(2400/1200/400, 방치 약 5%)와 보호 목록 4건 확인, lg_worker 로 protected DELETE 시 ERROR 1142 거부 확인 | (있으면 기록) |
 | 2026-12-13 | 대시보드 API(Flask, /api/teams/cost·/api/summary·/healthz·/metrics), systemd 근무표, deploy-api.sh, 에러율 알림 규칙 | 각 app 에서 healthz ok·200, lb 경유 X-Served-By 번갈아·MISS→HIT, Prometheus targets 12개 up | (있으면 기록) |
+| 2026-12-13 | 열쇠 경비실(broker: 허용 목록·토큰 15분·감사 로그), 청소 직원(worker: before/after 모드, fail-open/closed, 차단기), put-secret.sh, 보안 알림 규칙 | worker 에서 401·403 응답과 audit.jsonl 기록, after 모드 worker 에 키 0, 미끼 디스크 10분 후 broker 경유 삭제와 actions·audit 기록 확인 | (있으면 기록) |
