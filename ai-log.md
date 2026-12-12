@@ -10,3 +10,4 @@
 | 2026-12-13 | Nginx 로드밸런서·헬스체크·proxy_cache와 setup-lb.sh, 4단계용 임시 백엔드 | curl로 번갈아 분산, MISS→HIT, app-2 정지 시 200 유지 확인 | (있으면 기록) |
 | 2026-12-13 | 서버 주소 확인 명령 안내 | 실행 결과 Error: Unexpected argument | terraform output 은 이름을 하나만 받는데 두 개(lb_ip app_ips)를 한 번에 넣은 명령을 제시함 → 하나씩 나눠 실행 |
 | 2026-12-13 | Nginx 로드밸런서 설정 틀(lb.conf.tmpl)과 적용 스크립트(setup-lb.sh) 작성 | 스크립트가 적용 전에 nginx -t 로 문법 검사 → 실패 확인, lb.conf 3번째 줄 확인 | 틀의 주석에 치환 자리표시({{UPSTREAM_SERVERS}})를 적어 두어, sed 가 주석 속 자리표시까지 서버 목록으로 바꿈 → 주석이 끊기고 server 줄이 upstream 블록 밖에 놓여 nginx -t 실패. 주석에서 자리표시를 지우고 재적용. reload 전에 nginx -t 를 거치게 한 덕분에 서비스 중단은 없었음 |
+| 2026-12-13 | 방화벽 적용 후 포트 점검 명령 안내 | 4개 포트가 모두 '막힘'으로 나와 lb:80 까지 막힌 것처럼 보임 → 출력 위의 'nc: command not found' 확인 | Windows Git Bash 에 없는 nc 로 점검 명령을 제시함. 명령이 실패해도 '|| echo 막힘' 으로 빠져 거짓 결과가 성공처럼 보였음 → bash 내장 /dev/tcp 로 바꾼 knock 함수로 재점검, 서버 안(Ubuntu)에서 도는 nc 는 그대로 사용 |
