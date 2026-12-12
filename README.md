@@ -5,3 +5,25 @@
 정리 권한이 사고가 되지 않도록 보안(1순위)과 가용성(2순위)을 지키는 인프라를 Terraform으로 구축한다.
 
 > 구성도, 주요 수치, 실행 방법은 과제 마무리 단계에서 채운다.
+
+## 다시 짓는 법 (재현)
+
+준비: VPN 연결, 저장소 밖 `~/.leakguard.env` 에 `TF_VAR_api_key`, `TF_VAR_secret_key`, `REPL_PASSWORD`, `KEEPALIVED_PASS` (값은 저장소에 없음)
+
+```bash
+source ~/.leakguard.env
+cp terraform/terraform.tfvars.example terraform/terraform.tfvars   # 학번, 네트워크 ID, 공개키 입력
+cd terraform && terraform init && terraform apply                  # 본 단지 8대
+cd sandbox && terraform init && terraform apply && cd ../..         # 놀이터 (attacker, k6, 미끼 디스크)
+scripts/bootstrap.sh                                                # 복제 → VIP → Nginx → 모니터링 → SSH 잠금 → 방화벽
+```
+
+| 스크립트 | 하는 일 |
+| --- | --- |
+| `scripts/setup-replication.sh` | MariaDB 주(db-1) → 복제(db-2) |
+| `scripts/setup-vip.sh` | Keepalived VIP 192.168.77.10 (유니캐스트, MariaDB 상태 감시) |
+| `scripts/setup-lb.sh` | Nginx 분산·헬스체크·proxy_cache (`off` 로 캐시 끄기) |
+| `scripts/setup-monitoring.sh` | Prometheus·Alertmanager·Grafana, 알림 규칙 |
+| `scripts/harden-ssh.sh` | SSH 비밀번호 접속 끄기 (키로만) |
+| `scripts/setup-firewall.sh` | 서버별 ufw (기본 차단, 필요한 출처·포트만 허용) |
+| `scripts/bootstrap.sh` | 위 6개를 순서대로 |
