@@ -6,3 +6,4 @@
 | 2026-12-12 | Terraform 기본 파일(provider·variables·data)과 cloud-init 템플릿 작성 | 9주차 완성본과 비교, plan·apply·SSH 접속으로 확인 | 처음 안은 template_filter=executable, offering .name 이었으나 9주차 기준 featured, .id 로 수정 |
 | 2026-12-13 | 모듈 구조로 10대 배포, destroy→apply 재현, Shared Network VIP 시험 | plan 확인 후 apply, 콘솔·state list·SSH로 확인 | (있으면 기록) |
 | 2026-12-13 | MariaDB 주-복제 설정과 setup-replication.sh | SHOW SLAVE STATUS, db-1 쓰기 → db-2 읽기로 확인 | (있으면 기록) |
+| 2026-12-13 | Keepalived VIP(유니캐스트, MariaDB 상태 감시)와 setup-vip.sh | worker에서 1초 간격 nc로 MariaDB 정지 시 페일오버 시간 측정 | 3주차 기본(멀티캐스트) 대신 Shared Network 공용 환경을 고려해 유니캐스트로 변경 |

@@ -1,0 +1,12 @@
+[Unit]
+Description=LeakGuard: route to DB VIP {{VIP}}
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/ip route replace {{VIP}}/32 dev {{IFACE}}
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

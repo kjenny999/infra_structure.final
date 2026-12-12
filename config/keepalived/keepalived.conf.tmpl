@@ -1,0 +1,42 @@
+# 보호 목록 DB VIP (3주차 Keepalived, 유니캐스트 부록 방식)
+# {{...}} 칸은 scripts/setup-vip.sh 가 채운다.
+global_defs {
+    enable_script_security
+    script_user root
+}
+
+# MariaDB 가 멈추면 우선순위를 20 깎아서 문패를 상대에게 넘긴다 (S1: DB만 멈춘 상황)
+vrrp_script chk_mariadb {
+    script "/usr/bin/systemctl is-active --quiet mariadb"
+    interval 2
+    fall 2
+    rise 2
+    weight -20
+}
+
+vrrp_instance LG_DB {
+    state {{STATE}}
+    interface {{IFACE}}
+    virtual_router_id 177
+    priority {{PRIORITY}}
+    advert_int 1
+
+    # Shared Network 에서는 다른 학생과 섞이지 않게 서로에게만 신호를 보낸다
+    unicast_src_ip {{SRC_IP}}
+    unicast_peer {
+        {{PEER_IP}}
+    }
+
+    authentication {
+        auth_type PASS
+        auth_pass {{AUTH_PASS}}
+    }
+
+    virtual_ipaddress {
+        {{VIP}}/32 dev {{IFACE}}
+    }
+
+    track_script {
+        chk_mariadb
+    }
+}
