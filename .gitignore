@@ -1,0 +1,25 @@
+# Terraform이 만드는 파일 (진짜 상태와 비밀이 들어 있음)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+plan.json
+.terraform.lock.hcl.bak
+
+# 진짜 값이 들어가는 변수 파일 (예시 파일만 올린다)
+terraform.tfvars
+*.auto.tfvars
+
+# 비밀 파일
+.env
+*.env
+*.pem
+*.key
+id_ed25519
+id_rsa
+
+# 기타
+__pycache__/
+*.pyc
+node_modules/

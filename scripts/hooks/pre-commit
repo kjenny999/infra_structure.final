@@ -1,0 +1,9 @@
+#!/bin/sh
+# 커밋하려는 변경에 비밀이 섞였는지 gitleaks로 검사한다 (7주차 D2)
+if git diff --cached | gitleaks stdin --no-banner; then
+  exit 0
+fi
+echo ""
+echo "[pre-commit] gitleaks가 비밀로 의심되는 값을 찾았어요. 커밋을 멈춥니다."
+echo " - 값을 환경변수나 저장소 밖 파일로 옮긴 뒤 다시 커밋하세요."
+exit 1
