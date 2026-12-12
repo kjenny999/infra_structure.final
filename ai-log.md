@@ -3,3 +3,4 @@
 | 날짜 | 맡긴 일 | 어떻게 확인했나 | AI가 틀린 점 / 내가 고친 점 |
 | --- | --- | --- | --- |
 | 2026-12-12 | 과제 기획(시나리오 S4·S1, 서버 구성, 저장소 구조)과 작업 체크리스트 작성 | 과제 안내서·주차별 실습 자료와 대조 | PowerShell에서 Git Bash 전용 명령(`mkdir -p {a,b}`)이 실패 → Git Bash로 바꿔 실행 |
+| 2026-12-12 | Terraform 기본 파일(provider·variables·data)과 cloud-init 템플릿 작성 | 9주차 완성본과 비교, plan·apply·SSH 접속으로 확인 | 처음 안은 template_filter=executable, offering .name 이었으나 9주차 기준 featured, .id 로 수정 |
