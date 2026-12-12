@@ -64,6 +64,6 @@ apply broker "$BROKER" "$(tcp "$WORKER" 9000) $(mon9100)"
 [ -n "$MON" ] && apply mon "$MON" "$(tcp "$ADMIN_NET" 9090) $(tcp "$ADMIN_NET" 3000)"
 
 # 놀이터: SSH 만
-for h in $SANDBOX; do apply sandbox "$h" ""; done
+for h in $SANDBOX; do apply sandbox "$h" "$(mon9100)"; done
 
 echo "완료"
