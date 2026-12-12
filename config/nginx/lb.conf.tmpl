@@ -1,0 +1,27 @@
+# 정문 안내 데스크 (4주차 로드밸런싱 + 5주차 proxy_cache)
+# 빈칸은 scripts/setup-lb.sh 가 채운다.
+
+proxy_cache_path /var/cache/nginx/api_cache levels=1:2 keys_zone=api_cache:10m max_size=100m inactive=60m;
+
+upstream app_backend {
+{{UPSTREAM_SERVERS}}
+}
+
+server {
+    listen 80 default_server;
+    server_name _;
+
+    # 어느 창구가 답했는지, 캐시에서 나왔는지 응답 머리에 표시 (확인용)
+    add_header X-Upstream $upstream_addr always;
+
+    location /api/ {
+        proxy_pass http://app_backend;
+        proxy_next_upstream error timeout http_502 http_503;
+{{CACHE_BLOCK}}
+    }
+
+    location / {
+        proxy_pass http://app_backend;
+        proxy_next_upstream error timeout http_502 http_503;
+    }
+}

@@ -7,3 +7,4 @@
 | 2026-12-13 | 모듈 구조로 10대 배포, destroy→apply 재현, Shared Network VIP 시험 | plan 확인 후 apply, 콘솔·state list·SSH로 확인 | (있으면 기록) |
 | 2026-12-13 | MariaDB 주-복제 설정과 setup-replication.sh | SHOW SLAVE STATUS, db-1 쓰기 → db-2 읽기로 확인 | (있으면 기록) |
 | 2026-12-13 | Keepalived VIP(유니캐스트, MariaDB 상태 감시)와 setup-vip.sh | worker에서 1초 간격 nc로 MariaDB 정지 시 페일오버 시간 측정 | 3주차 기본(멀티캐스트) 대신 Shared Network 공용 환경을 고려해 유니캐스트로 변경 |
+| 2026-12-13 | Nginx 로드밸런서·헬스체크·proxy_cache와 setup-lb.sh, 4단계용 임시 백엔드 | curl로 번갈아 분산, MISS→HIT, app-2 정지 시 200 유지 확인 | (있으면 기록) |

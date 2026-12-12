@@ -1,0 +1,11 @@
+# 4단계 임시 창구 직원. 5단계에서 진짜 앱(lg-api)으로 바꾸면 끈다.
+[Unit]
+Description=LeakGuard placeholder backend on :8000
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 -m http.server 8000 --directory /opt/lg-placeholder
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
