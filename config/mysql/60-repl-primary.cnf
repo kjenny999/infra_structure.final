@@ -1,0 +1,6 @@
+# db-1 (주): 바뀐 내용을 일지(binlog)에 쓴다
+[mysqld]
+server_id     = 1
+log_bin       = mysql-bin
+binlog_format = ROW
+bind-address  = 0.0.0.0

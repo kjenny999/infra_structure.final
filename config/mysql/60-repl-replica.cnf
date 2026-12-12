@@ -1,0 +1,7 @@
+# db-2 (복제): db-1 일지를 따라 쓴다. 직접 쓰기는 막는다
+[mysqld]
+server_id     = 2
+log_bin       = mysql-bin
+binlog_format = ROW
+bind-address  = 0.0.0.0
+read_only     = 1
