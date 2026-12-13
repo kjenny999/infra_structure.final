@@ -1,0 +1,13 @@
+{
+  "testid": "step-cache-off",
+  "profile": "step",
+  "requests": 62629,
+  "rps": 83.45,
+  "p50_ms": 15.8,
+  "p95_ms": 27.89,
+  "p99_ms": 36.76,
+  "max_ms": 116.69,
+  "error_rate_pct": 0,
+  "cache_hit_pct": 0,
+  "slo_pass": true
+}

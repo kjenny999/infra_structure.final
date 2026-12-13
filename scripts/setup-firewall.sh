@@ -67,3 +67,15 @@ apply broker "$BROKER" "$(tcp "$WORKER" 9000) $(mon9100) $([ -n "$MON" ] && tcp 
 for h in $SANDBOX; do apply sandbox "$h" "$(mon9100)"; done
 
 echo "완료"
+
+# --- 6단계: 부하 발생기(k6) → 정문 lb:80, CCTV mon:9090 (k6 기록 보내기)
+# 위의 apply 가 규칙을 새로 쓰므로 맨 끝에 덧붙인다
+ROOT_K6=$(git rev-parse --show-toplevel)
+K6_IP=$(terraform -chdir="$ROOT_K6/terraform/sandbox" output -raw k6_ip 2>/dev/null || true)
+if [ -n "$K6_IP" ]; then
+  LB_IP=$(terraform -chdir="$ROOT_K6/terraform" output -raw lb_ip)
+  MON_IP=$(terraform -chdir="$ROOT_K6/terraform" output -raw mon_ip 2>/dev/null || true)
+  ssh ubuntu@"$LB_IP" "sudo ufw allow proto tcp from $K6_IP to any port 80 >/dev/null"
+  [ -n "$MON_IP" ] && ssh ubuntu@"$MON_IP" "sudo ufw allow proto tcp from $K6_IP to any port 9090 >/dev/null"
+  echo "  k6 → lb:80, mon:9090 허용"
+fi

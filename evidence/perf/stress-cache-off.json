@@ -1,0 +1,13 @@
+{
+  "testid": "stress-cache-off",
+  "profile": "stress",
+  "requests": 330975,
+  "rps": 459.16,
+  "p50_ms": 23.79,
+  "p95_ms": 1451.87,
+  "p99_ms": 1578.24,
+  "max_ms": 1998.72,
+  "error_rate_pct": 22.81,
+  "cache_hit_pct": 0,
+  "slo_pass": false
+}

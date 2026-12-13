@@ -1,0 +1,13 @@
+{
+  "testid": "smoke",
+  "profile": "smoke",
+  "requests": 41,
+  "rps": 2.04,
+  "p50_ms": 2.39,
+  "p95_ms": 21.13,
+  "p99_ms": 29.15,
+  "max_ms": 31.35,
+  "error_rate_pct": 0,
+  "cache_hit_pct": 85.37,
+  "slo_pass": true
+}

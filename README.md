@@ -27,6 +27,8 @@ scripts/bootstrap.sh                                                # 복제 →
 | `scripts/deploy-broker.sh` | 열쇠 경비실: 클라우드 키는 broker 에만, 허용 목록·토큰 15분·감사 로그 |
 | `scripts/deploy-worker.sh [after\|before]` | 청소 직원: after(기본)=broker 경유·fail-closed·차단기, before=시나리오 재현용 |
 | `scripts/put-secret.sh` | 비밀을 서버 파일 하나에 root 600 으로 (Terraform·저장소 미경유) |
+| `scripts/setup-k6.sh` | 부하 발생기 k6 설치, Prometheus remote write 수신 켜기 |
+| `scripts/run-k6.sh <smoke\|baseline\|step\|steady> <이름>` | 부하 시험 실행, 결과를 evidence/perf/ 로 |
 | `scripts/setup-lb.sh` | Nginx 분산·헬스체크·proxy_cache (`off` 로 캐시 끄기) |
 | `scripts/setup-monitoring.sh` | Prometheus·Alertmanager·Grafana, 알림 규칙 |
 | `scripts/harden-ssh.sh` | SSH 비밀번호 접속 끄기 (키로만) |

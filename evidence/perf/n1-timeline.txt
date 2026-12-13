@@ -1,0 +1,2 @@
+08:27:55 KST  app-1 lg-api 중지
+08:29:57 KST  app-1 lg-api 시작

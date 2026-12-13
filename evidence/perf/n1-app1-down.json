@@ -1,0 +1,13 @@
+{
+  "testid": "n1-app1-down",
+  "profile": "steady",
+  "requests": 10773,
+  "rps": 29.83,
+  "p50_ms": 2.11,
+  "p95_ms": 27.78,
+  "p99_ms": 30.31,
+  "max_ms": 73.19,
+  "error_rate_pct": 0,
+  "cache_hit_pct": 88.86,
+  "slo_pass": true
+}

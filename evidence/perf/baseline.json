@@ -1,0 +1,13 @@
+{
+  "testid": "baseline",
+  "profile": "baseline",
+  "requests": 1799,
+  "rps": 9.95,
+  "p50_ms": 2.18,
+  "p95_ms": 27.75,
+  "p99_ms": 30.41,
+  "max_ms": 40.8,
+  "error_rate_pct": 0,
+  "cache_hit_pct": 87.05,
+  "slo_pass": true
+}
