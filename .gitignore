@@ -25,3 +25,5 @@ __pycache__/
 node_modules/
 # DB 백업 파일
 *.sql.gz
+
+evidence/perf/demo.json
