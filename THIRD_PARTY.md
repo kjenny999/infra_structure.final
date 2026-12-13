@@ -22,4 +22,5 @@
 | PyYAML | 6.0.2 | MIT | https://github.com/yaml/pyyaml |
 | requests | 2.32.3 | Apache-2.0 | https://github.com/psf/requests |
 | k6 | 2.4.0 | AGPL-3.0 | https://github.com/grafana/k6 |
-| cs (CloudStack Python 클라이언트) | (설치된 버전) | BSD-3-Clause | https://github.com/exoscale/cs |
+| cs (CloudStack Python 클라이언트) | (설치된 버전) | BSD-3-Clause | https://github.com/exoscale/cs || Checkov | 3.4.14 | Apache-2.0 | https://github.com/bridgecrewio/checkov |
+| TFLint | 0.55.1 | MPL-2.0 | https://github.com/terraform-linters/tflint |

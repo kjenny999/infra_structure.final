@@ -23,9 +23,3 @@ data "cloudstack_service_offering" "small" {
   }
 }
 
-data "cloudstack_service_offering" "medium" {
-  filter {
-    name  = "name"
-    value = "Medium"
-  }
-}

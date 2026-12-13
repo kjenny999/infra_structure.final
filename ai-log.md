@@ -31,3 +31,4 @@
 | 2026-12-13 | 위험 상태 발견 | 7-3 준비에서 청소 직원을 before 로 바꾼 채 자리를 비움. 상태 점검에서 SECURITY_MODE=before 를 발견해 즉시 after 로 되돌림(삭제 0건, terraform plan 변화 없음). 이후 "before 상태로 자리 비우지 않기"를 절차에 명시 | 확인 |
 | 2026-12-13 | restore.sh | AI 스크립트가 root 전용(700) 백업 폴더의 파일 패턴을 sudo 밖에서 풀어 백업을 못 찾고, 빈 경로로 sudo cat 이 입력을 기다리며 멈춤. sh -c 안에서 찾도록 수정 + 못 찾으면 작업 전에 종료하도록 보호 | AI 틀림 |
 | 2026-12-13 | SLO 문서 초안 | AI가 6·7·8-1 측정값으로 SLI·SLO 표와 에러 버짓 소진율을 계산(14주차 공식). S1 개선 후 30초·45% 와 8-1 중 API 정상은 추정이라 표에 그렇게 표시하고 그래프와 대조 | 확인 |
+| 2026-12-13 | 정적 분석 | Checkov 가 CloudStack 정책이 없어 적용 0건(도구 한계)인 것을 JSON 요약으로 확인 → AI 제안으로 TFLint 추가. Warning(미사용 변수, required_version)은 고치고 Notice(설명 누락)는 사유 기록. 조치 후 validate 통과, plan No changes 로 인프라 영향 없음 확인 | 확인 |

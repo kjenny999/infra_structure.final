@@ -44,19 +44,4 @@ variable "enable_max" {
   default     = true
 }
 
-variable "app_count" {
-  description = "app 서버 대수"
-  type        = number
-  default     = 2
-}
 
-variable "security_mode" {
-  description = "before = 개선 전, after = 개선 후"
-  type        = string
-  default     = "before"
-
-  validation {
-    condition     = contains(["before", "after"], var.security_mode)
-    error_message = "security_mode 는 before 또는 after 만 됩니다."
-  }
-}

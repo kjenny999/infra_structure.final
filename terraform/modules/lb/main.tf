@@ -1,5 +1,6 @@
 # 9주차 w9-modules/modules/web 과 같은 구조. 역할만 바꿔 여러 번 쓴다.
 terraform {
+  required_version = ">= 1.6.0"
   required_providers {
     cloudstack = {
       source  = "cloudstack/cloudstack"
