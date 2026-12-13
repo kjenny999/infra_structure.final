@@ -9,4 +9,3 @@ extra_ssh_authorized_keys = [
 
 # enable_max    = true
 # app_count     = 2
-# security_mode = "before"

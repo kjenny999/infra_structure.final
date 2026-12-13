@@ -1,10 +1,24 @@
-# infra_structure.final
 # LeakGuard
+
+저장소: https://github.com/kjenny999/infra_structure.final
 
 여러 팀이 함께 쓰는 클라우드 계정에서 방치된 자원을 찾아 정리하는 FinOps 서비스.
 정리 권한이 사고가 되지 않도록 보안(1순위)과 가용성(2순위)을 지키는 인프라를 Terraform으로 구축한다.
 
-> 구성도, 주요 수치, 실행 방법은 과제 마무리 단계에서 채운다.
+보고서: [docs/REPORT.md](docs/REPORT.md) (구성도, 설계 근거, 측정, 시나리오, AI 활용, 비용)
+
+## 주요 수치
+
+| 구분 | 개선 전 | 개선 후 |
+| --- | --- | --- |
+| S4 키 유출: 유출 자격증명으로 성공한 생성·태그 변경·삭제 | 채굴 VM 2대, 태그 2건, 정상 서버 1대 삭제 | 0건 (공격 요청 12건 모두 403) |
+| S4: 감지 → 자격증명 무력화 | 5분 39초 | 1분 5초 |
+| S1 DB 장애: 잘못 지운 운영 서버 | 2대 (lb-1, db-2) | 0대 |
+| S1: 서비스 영향 / 에러 버짓 소진 | 전체 중단 11분 44초 / 약 27% | 약 30초 부분 오류 / 약 0.5% |
+| DB 페일오버 (Keepalived VIP) | - | 6초 (복귀 5초) |
+| 성능 (200명, 캐시 켬) | - | p95 26.82ms, 오류 0% (캐시 없이 한계 초당 약 300건) |
+| 백업·복구 | - | RPO 약 1분 36초, RTO 6분 52초 |
+| 재현 | - | destroy 41.9초 → apply 2분 18초 → bootstrap 113초 |
 
 ## 다시 짓는 법 (재현)
 
@@ -32,8 +46,6 @@ scripts/bootstrap.sh                                                # 복제 →
 | `scripts/backup.sh` | 장부 백업: db-2 에 15분 cron 설치 + 지금 한 번 (하루치 보관) |
 | `scripts/restore.sh [파일]` | 장부 복원: 최근 백업을 db-1 에 복원 (복제로 db-2 도 맞춰짐), 걸린 시간 표시 |
 | `scripts/policy-check.sh <이름>` | Terraform plan 을 Conftest 정책(terraform/policy)으로 검사, plan 파일은 즉시 삭제 |
-| `scripts/cost-report.py` | broker VM 목록 x config/pricing.yaml 로 docs/cost.md 생성 (월·사용자당·10배 규모) |
-| `scripts/cost-report.py` | broker VM 목록 x config/pricing.yaml 로 docs/cost.md 생성 (월·사용자당·10배 규모) |
 | `scripts/cost-report.py` | broker VM 목록 x config/pricing.yaml 로 docs/cost.md 생성 (월·사용자당·10배 규모) |
 | `scripts/setup-lb.sh` | Nginx 분산·헬스체크·proxy_cache (`off` 로 캐시 끄기) |
 | `scripts/setup-monitoring.sh` | Prometheus·Alertmanager·Grafana, 알림 규칙 |

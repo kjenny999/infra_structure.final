@@ -16,9 +16,9 @@
 | 16:06:25 | 복구 | 서비스 정상 (/api/summary 8회 200, 복제 Yes) |
 
 ## 3. 증거
-- 캡처: `evidence/s1/` (fail-open 삭제 로그, 콘솔, 알림, k6 그래프 전후, VIP 전환 로그, WorkerHalted)
+- 캡처: docs/REPORT.md 6.3 의 그림 (fail-open 삭제 로그, 콘솔, 알림, k6 그래프 전후, VIP 전환 로그, WorkerHalted)
 - k6: `evidence/perf/s1-before.json`(참고용, 연결 끊김으로 Prometheus 재계산), `s1-before-recovered.json`, `s1-after.json`
-- 운영 중 실제 사례: `evidence/ops/incidents.md`
+- 운영 중 실제 사례: `ai-log.md` (2026-12-13 HighCPU·WorkerHalted 원인 분석 행), docs/REPORT.md 7.3
 
 ## 4. 조치와 설계 변경
 - 임시 조치: 정리 작업자 정지 → MariaDB 재시작 → terraform apply → 복제·VIP·정문·감시·방화벽 재설정

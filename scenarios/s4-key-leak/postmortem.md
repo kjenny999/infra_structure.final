@@ -21,9 +21,9 @@
 | 15:24 무렵 | 복구 | app-2 의 VIP 경로 설치 후 /api/summary 8회 200 (실제 완전 복구) |
 
 ## 3. 증거
-- 캡처: `evidence/s4/` (worker 삭제 로그, 알림, 콘솔 Events, 옛 키 401, 개선 후 훅 차단·403·알림·감사 로그·토큰 교체)
+- 캡처: docs/REPORT.md 6.2 의 그림 (worker 삭제 로그, 알림, 콘솔 Events, 옛 키 401, 개선 후 훅 차단·403·알림·감사 로그·토큰 교체)
 - 1차 시도(경쟁 조건) 기록: `scenarios/s4-key-leak/trial-1/`
-- 운영 중 발견: `evidence/ops/incidents.md`
+- 운영 중 발견: `ai-log.md` (2026-12-13 HighCPU·WorkerHalted 원인 분석 행), docs/REPORT.md 7.3
 
 ## 4. 조치와 설계 변경
 - 임시 조치: 정리 작업자 정지 → 키 재발급 → 채굴 VM 삭제 → terraform apply 로 재생성
