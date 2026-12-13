@@ -277,6 +277,23 @@ GitHub Actions 파이프라인은 만들지 않았다. 채점 기준이 "Policy 
 
 ---
 
+### 3.4 시나리오 대응 흐름
+
+두 시나리오 모두 14주차에서 배운 "주입 → 감지 → 완화 → 복구 → 포스트모템" 순서로 대응했고, 단계마다 scripts/mark.sh로 시각을 남겼다. 개선 후 구성에서는 감지가 "서버가 지워진 뒤"가 아니라 "지우기 전"에 일어나도록 바뀐 것이 핵심이다.
+
+```mermaid
+flowchart TD
+  I["주입<br/>키 커밋 / db-1 MariaDB 정지"] --> D{"감지"}
+  D -- "S4" --> D4["gitleaks 훅 차단<br/>BrokerDeniedBurst<br/>CloudVmCountJump"]
+  D -- "S1" --> D1["keepalived 로그 (VIP 전환)<br/>worker 정리 중단 로그<br/>WorkerHalted"]
+  D4 --> M4["완화: 출입 암호 교체<br/>broker 재시작 → 옛 토큰 401<br/>(개선 전: 키 재발급, worker 정지)"]
+  D1 --> M1["완화: db-1 MariaDB 재시작<br/>VIP 복귀 확인<br/>(개선 전: worker 정지)"]
+  M4 & M1 --> R["복구 확인<br/>/api/summary 8회 200<br/>복제 Yes · terraform plan No changes<br/>(개선 전: terraform apply + bootstrap)"]
+  R --> P["기록<br/>timeline.csv · results.md<br/>postmortem.md"]
+```
+
+그림 3-11. 시나리오 대응 흐름. 개선 전에는 복구에 terraform apply와 설정 스크립트가 필요했지만, 개선 후에는 지워진 것이 없어 확인만으로 끝났다.
+
 ## 4. Terraform 구성과 재현
 
 ### 4.1 모듈 구조와 변수
@@ -302,6 +319,16 @@ GitHub Actions 파이프라인은 만들지 않았다. 채점 기준이 "Policy 
 | extra_ssh_authorized_keys | [] | cloud-init으로 넣을 공개키 |
 
 태그도 Terraform에서 붙인다. 공용 인프라(lb, db)에는 project, team, env만 있고 owner가 없다. 일부러 이렇게 둔 것은 아니고, 실제로도 플랫폼팀 공용 인프라는 특정 개발팀 소유가 아니라 owner가 비기 쉽다. 이 점이 S1에서 피해를 키운다.
+
+**Terraform으로 만들지 않은 것과 그 이유.** 서버 10대와 미끼 디스크는 모두 Terraform으로 만들었다. 다만 다음 세 가지는 Terraform 자원으로 만들지 않고 스크립트로 대신했다.
+
+| 대상 | 대신한 방법 | 이유 |
+| --- | --- | --- |
+| 네트워크 | 학교가 미리 만들어 둔 Shared Network를 shared_network_id 변수로 참조 | 수강생 계정에는 Shared Network를 새로 만들 권한이 없고, 과제 VM은 모두 이 네트워크에 붙어야 VPN으로 접근할 수 있다 |
+| 보안 규칙 (방화벽) | 서버마다 ufw (scripts/setup-firewall.sh) | CloudStack의 방화벽·포트포워딩 규칙(cloudstack_firewall 등)은 공인 IP가 있는 격리 네트워크용이라 Shared Network의 VM에는 걸 수 없다. 그래서 VM 안의 방화벽으로 기본 차단 + 필요한 출처·포트만 허용했다 |
+| 로드 밸런서 | Terraform으로 만든 lb VM 위의 Nginx (scripts/setup-lb.sh) | CloudStack의 LB 규칙도 격리 네트워크의 공인 IP에 거는 기능이다. 대신 헬스체크와 proxy_cache를 직접 설정할 수 있는 Nginx를 썼다 |
+
+세 스크립트는 모두 terraform output으로 IP를 읽어 동작하므로, destroy → apply로 IP가 바뀌어도 scripts/bootstrap.sh 한 번이면 같은 상태로 돌아온다(4.2).
 
 ### 4.2 destroy → apply 재현
 
@@ -775,6 +802,8 @@ RTO가 길어진 건 복원 스크립트 자체의 결함 때문이었다. 1차 
 
 그림 6-16. 자격증명 무력화. 감지 후 1분 5초.
 
+**Terraform 변경 내역.** 개선은 서버 구성을 바꾸는 일이 아니라 키를 두는 위치와 판단 규칙을 바꾸는 일이라, 서버 수와 사양은 그대로 두었다. Terraform 쪽에서 관련된 것은 세 가지다. broker의 거부 목록은 루트 모듈의 output infra_vm_names(lb, app, db VM 이름)에서 만들어지므로, 서버를 다시 만들거나 늘려도 거부 목록이 저절로 따라간다(scripts/deploy-broker.sh). 클라우드 키는 Terraform 변수나 user_data로 서버에 넘기지 않고 put-secret.sh로만 넣어 state에 남지 않는다(4.3). 모드 전환용으로 처음 만들었던 security_mode 변수는 모드 전환을 deploy-worker.sh로 옮기면서 삭제했다(4.4 TFLint 조치). 복구 단계에서는 terraform apply로 지워진 app-2를 다시 만들었고, 개선 후 재현 뒤에는 terraform plan이 No changes인 것으로 "지워진 자원 0"을 확인했다.
+
 **전후 비교.**
 
 | 항목 | 개선 전 | 개선 후 |
@@ -874,9 +903,11 @@ RTO가 길어진 건 복원 스크립트 자체의 결함 때문이었다. 1차 
 
 그림 6-26. 개선 후 서비스 영향. 요청은 끊기지 않았고 전환 직후 약 30초만 부분 오류가 있었다.
 
-보고서를 쓴 뒤 같은 시나리오를 한 번 더 재현해 영상으로 남겼다(제출 zip 의 `32231091_김주혜_시연_S1_DB장애_failclosed.mp4`). 영상의 순서는 손님 30명의 정상 요청 → db-1 MariaDB 정지 → keepalived 로그로 db-2 의 VIP 인수 확인 → Grafana 에서 요청이 끊기지 않는 모습 → worker 로그의 정리 중단(fail-closed) → WorkerHalted 알림 → terraform plan No changes(지워진 서버 0대) → MariaDB 재시작 후 VIP 복귀와 복제 Yes 확인이다. 표의 수치는 16:36~16:48 재현 기준이고, 영상은 같은 동작이 반복해서 재현된다는 것을 보여 주는 용도다.
+보고서를 쓴 뒤 같은 시나리오를 한 번 더 재현해 영상으로 남겼다(제출 zip 의 `32231091_demo_S1_failclosed.mp4`). 영상의 순서는 손님 30명의 정상 요청 → db-1 MariaDB 정지 → keepalived 로그로 db-2 의 VIP 인수 확인 → Grafana 에서 요청이 끊기지 않는 모습 → worker 로그의 정리 중단(fail-closed) → WorkerHalted 알림 → terraform plan No changes(지워진 서버 0대) → MariaDB 재시작 후 VIP 복귀와 복제 Yes 확인이다. 표의 수치는 16:36~16:48 재현 기준이고, 영상은 같은 동작이 반복해서 재현된다는 것을 보여 주는 용도다.
 
 worker 로그에는 주입 58초 뒤에 정리 중단이 찍혔고, 알림은 3분 12초 뒤에 확인됐다. 원래 기대한 건 "VIP로 db-2에서 보호 목록을 읽고 계속 정리하는 것"이었는데, 실제로는 읽기는 됐지만 db-2가 read_only라 정리 기록을 쓸 수 없어서 멈췄다. 기록 없이 지우는 것보다 멈추는 쪽이 이 서비스의 우선순위에 맞아서 이 동작을 그대로 받아들였고, 대신 "db-1만 멈춰도 정리가 멈춘다"를 남은 약점에 적었다.
+
+**Terraform 변경 내역.** 이 개선도 서버를 늘리거나 바꾸지 않았다. db-2와 Keepalived 설치(role_packages의 db에 keepalived 포함)는 처음부터 Terraform 구성에 들어 있었고, 바뀐 것은 worker의 접속점(DB_HOST: db-1 → VIP)과 실패 시 동작(fail-open → fail-closed)이다. 개선 전 재현의 복구는 terraform apply로 lb-1과 db-2를 다시 만드는 것이었고, 개선 후에는 terraform plan No changes로 삭제 0대를 확인했다. 복구 절차에서 찾은 문제(방화벽 설정이 복제 설정보다 늦게 실행됨)는 bootstrap 순서의 문제라 Terraform 코드가 아니라 스크립트 쪽 개선 과제로 남겼다.
 
 **전후 비교.**
 

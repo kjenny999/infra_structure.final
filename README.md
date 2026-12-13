@@ -20,7 +20,36 @@
 | 백업·복구 | - | RPO 약 1분 36초, RTO 6분 52초 |
 | 재현 | - | destroy 41.9초 → apply 2분 18초 → bootstrap 113초 |
 
-시연 영상: 제출 zip 에 포함 (`32231091_김주혜_시연_S1_DB장애_failclosed.mp4`, 1분 21초). 손님 30명의 요청을 보내는 중에 보호 목록 DB(db-1)를 멈추면, VIP 가 db-2 로 넘어가 서비스가 이어지고 청소 직원은 서버를 지우는 대신 멈춘다(WorkerHalted, terraform plan No changes). 영상에는 IP 가 보이지 않도록 콘솔 VM 목록과 창구별 처리량 패널을 넣지 않았다.
+시연 영상: 제출 zip 에 포함 (`32231091_demo_S1_failclosed.mp4`, 1분 21초). 손님 30명의 요청을 보내는 중에 보호 목록 DB(db-1)를 멈추면, VIP 가 db-2 로 넘어가 서비스가 이어지고 청소 직원은 서버를 지우는 대신 멈춘다(WorkerHalted, terraform plan No changes). 영상에는 IP 가 보이지 않도록 콘솔 VM 목록과 창구별 처리량 패널을 넣지 않았다.
+
+## 구성도
+
+외부(관리자 VPN)에서 들어오는 곳은 정문(lb) 하나, 클라우드 API 를 부르는 곳은 broker 하나다. 자세한 설계 근거는 [docs/REPORT.md](docs/REPORT.md) 2장.
+
+```mermaid
+flowchart LR
+  PC["관리자 PC (VPN)"] -- "80" --> LB["lb-1 Nginx<br/>분산 + 캐시"]
+  K6["k6-1 (sandbox)"] -- "80" --> LB
+  LB --> A1["app-1"] & A2["app-2"]
+  A1 & A2 -- "3306" --> VIP(("DB VIP"))
+  W["worker-1<br/>청소 직원"] -- "3306" --> VIP
+  VIP --> D1["db-1 주"]
+  VIP -.장애 시.-> D2["db-2 복제·백업"]
+  D1 -- 복제 --> D2
+  W -- "9000 토큰" --> B["broker-1<br/>키 보관"]
+  B -- "허용 목록만" --> CS["Solid Cloud API"]
+  MON["mon-1<br/>Prometheus · Grafana"] -. 수집 .-> LB & A1 & A2 & D1 & D2 & W & B
+```
+
+## 문서
+
+| 문서 | 내용 |
+| --- | --- |
+| [docs/REPORT.md](docs/REPORT.md) (PDF: docs/REPORT.pdf) | 최종 보고서 |
+| [docs/slo.md](docs/slo.md), [docs/cost.md](docs/cost.md) | SLI·SLO, 비용 |
+| [scenarios/](scenarios/) | 시나리오별 타임라인, 전후 비교, 포스트모템 |
+| [evidence/](evidence/) | 성능·백업·정적 분석·정책 검사 결과 |
+| [ai-log.md](ai-log.md), [THIRD_PARTY.md](THIRD_PARTY.md) | AI 활용 기록, 오픈소스 목록 |
 
 ## 다시 짓는 법 (재현)
 

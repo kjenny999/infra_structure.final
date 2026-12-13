@@ -26,3 +26,10 @@
 | Checkov | 3.4.14 | Apache-2.0 | https://github.com/bridgecrewio/checkov |
 | TFLint | 0.55.1 | MPL-2.0 | https://github.com/terraform-linters/tflint |
 | Conftest | 0.55.0 | Apache-2.0 | https://github.com/open-policy-agent/conftest |
+
+## 라이선스 조건 확인
+
+- GPL-2.0 (MariaDB, Keepalived), AGPL-3.0 (Grafana, k6): 수정하지 않은 공식 패키지를 별도 프로그램으로 설치해 사용했다. 이 저장소에는 그 소스나 수정본을 넣지 않았고 우리 코드와 한 프로그램으로 묶어 배포하지 않으므로, 소스 공개 의무가 생기는 배포·네트워크 제공 조건에 해당하지 않는다고 판단했다.
+- BUSL-1.1 (Terraform): 인프라를 만드는 도구로만 사용했고 Terraform 자체를 경쟁 서비스로 제공하지 않는다.
+- 그 밖의 MIT, BSD, Apache-2.0, MPL-2.0 도구는 이 표에 이름, 버전, 라이선스, 출처를 밝히는 것으로 고지했다.
+- Grafana 대시보드 1860 은 가져와 그대로 사용했고 저장소에는 포함하지 않았다. config/grafana/leakguard-load.json 은 직접 만든 대시보드다.
