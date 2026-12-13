@@ -33,3 +33,5 @@
 | 2026-12-13 | SLO 문서 초안 | AI가 6·7·8-1 측정값으로 SLI·SLO 표와 에러 버짓 소진율을 계산(14주차 공식). S1 개선 후 30초·45% 와 8-1 중 API 정상은 추정이라 표에 그렇게 표시하고 그래프와 대조 | 확인 |
 | 2026-12-13 | 정적 분석 | Checkov 가 CloudStack 정책이 없어 적용 0건(도구 한계)인 것을 JSON 요약으로 확인 → AI 제안으로 TFLint 추가. Warning(미사용 변수, required_version)은 고치고 Notice(설명 누락)는 사유 기록. 조치 후 validate 통과, plan No changes 로 인프라 영향 없음 확인 | 확인 |
 | 2026-12-13 | Conftest 정책 | AI가 LG-1(lg- 이름·project 태그), LG-2(expunge) Rego 초안 작성 → 위반 예시 VM 을 plan 에만 넣어 3건 모두 FAIL 확인, 삭제 후 통과·No changes 확인. plan.json 에 변수 값이 들어갈 수 있어 PC 에서만 검사하고 즉시 삭제 | 확인 |
+| 2026-12-13 | 비용 계산 | AI가 broker VM 목록 x pricing.yaml 로 계산하는 스크립트 작성. 월 운영비·사용자당·보안 추가 비용·10배 규모를 6단계 실측(캐시 적중률, stress 무릎, Nginx 연결 한도)과 기획서 규모 가정으로 계산. 서버 수·사양을 콘솔과 대조 | 확인 |
+| 2026-12-13 | 비용 계산 | AI가 broker VM 목록 x pricing.yaml 로 계산하는 스크립트 작성. 월 운영비·사용자당·보안 추가 비용·10배 규모를 6단계 실측(캐시 적중률, stress 무릎, Nginx 연결 한도)과 기획서 규모 가정으로 계산. 서버 수·사양을 콘솔과 대조 | 확인 |

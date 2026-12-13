@@ -32,6 +32,9 @@ scripts/bootstrap.sh                                                # 복제 →
 | `scripts/backup.sh` | 장부 백업: db-2 에 15분 cron 설치 + 지금 한 번 (하루치 보관) |
 | `scripts/restore.sh [파일]` | 장부 복원: 최근 백업을 db-1 에 복원 (복제로 db-2 도 맞춰짐), 걸린 시간 표시 |
 | `scripts/policy-check.sh <이름>` | Terraform plan 을 Conftest 정책(terraform/policy)으로 검사, plan 파일은 즉시 삭제 |
+| `scripts/cost-report.py` | broker VM 목록 x config/pricing.yaml 로 docs/cost.md 생성 (월·사용자당·10배 규모) |
+| `scripts/cost-report.py` | broker VM 목록 x config/pricing.yaml 로 docs/cost.md 생성 (월·사용자당·10배 규모) |
+| `scripts/cost-report.py` | broker VM 목록 x config/pricing.yaml 로 docs/cost.md 생성 (월·사용자당·10배 규모) |
 | `scripts/setup-lb.sh` | Nginx 분산·헬스체크·proxy_cache (`off` 로 캐시 끄기) |
 | `scripts/setup-monitoring.sh` | Prometheus·Alertmanager·Grafana, 알림 규칙 |
 | `scripts/harden-ssh.sh` | SSH 비밀번호 접속 끄기 (키로만) |
