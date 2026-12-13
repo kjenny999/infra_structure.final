@@ -1,0 +1,29 @@
+# fmt·validate·변수 분리 확인 (2026-12-13 17:27:19 KST, Terraform v1.16.4)
+
+## 1. terraform fmt -check -recursive (고칠 파일이 있으면 이름이 나오고 실패)
+결과: 통과 (고칠 파일 0개)
+
+## 2. terraform validate
+terraform: Success! The configuration is valid.
+terraform/sandbox: Success! The configuration is valid.
+
+## 3. 변수 분리
+- 저장소에 올라간 변수 파일 (예시만 있어야 함):
+    terraform/terraform.tfvars.example
+- 저장소에 올라간 state 파일 수 (0 이어야 함): 0
+- .gitignore 에서 막는 항목:
+    *.tfstate
+    *.tfstate.*
+    *.tfplan
+    tfplan
+    plan.json
+    terraform.tfvars
+    *.auto.tfvars
+    .env
+    *.env
+- sensitive 로 표시한 변수:
+    variable "secret_key" {
+    variable "name_prefix" {
+- 비밀은 환경 변수로만 전달 (TF_VAR_*, 값은 ~/.leakguard.env, 저장소 밖):
+    TF_VAR_api_key
+    TF_VAR_secret_key
