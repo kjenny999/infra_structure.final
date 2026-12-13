@@ -20,6 +20,8 @@
 | 백업·복구 | - | RPO 약 1분 36초, RTO 6분 52초 |
 | 재현 | - | destroy 41.9초 → apply 2분 18초 → bootstrap 113초 |
 
+시연 영상: 제출 zip 에 포함 (`32231091_김주혜_시연_S1_DB장애_failclosed.mp4`, 1분 21초). 손님 30명의 요청을 보내는 중에 보호 목록 DB(db-1)를 멈추면, VIP 가 db-2 로 넘어가 서비스가 이어지고 청소 직원은 서버를 지우는 대신 멈춘다(WorkerHalted, terraform plan No changes). 영상에는 IP 가 보이지 않도록 콘솔 VM 목록과 창구별 처리량 패널을 넣지 않았다.
+
 ## 다시 짓는 법 (재현)
 
 준비: VPN 연결, 저장소 밖 `~/.leakguard.env` 에 `TF_VAR_api_key`, `TF_VAR_secret_key`, `REPL_PASSWORD`, `KEEPALIVED_PASS` (값은 저장소에 없음)
