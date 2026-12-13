@@ -18,3 +18,14 @@
 | 2026-12-13 | 대시보드 API(Flask, /api/teams/cost·/api/summary·/healthz·/metrics), systemd 근무표, deploy-api.sh, 에러율 알림 규칙 | 각 app 에서 healthz ok·200, lb 경유 X-Served-By 번갈아·MISS→HIT, Prometheus targets 12개 up | (있으면 기록) |
 | 2026-12-13 | 열쇠 경비실(broker: 허용 목록·토큰 15분·감사 로그), 청소 직원(worker: before/after 모드, fail-open/closed, 차단기), put-secret.sh, 보안 알림 규칙 | worker 에서 401·403 응답과 audit.jsonl 기록, after 모드 worker 에 키 0, 미끼 디스크 10분 후 broker 경유 삭제와 actions·audit 기록 확인 | (있으면 기록) |
 | 2026-12-13 | 6단계 성능 측정: k6 대본(load/lg.js), setup-k6.sh, run-k6.sh, Prometheus remote write·native histogram, 부하 대시보드 | baseline, 계단식(캐시 켬/끔), N+1(app-1 2분 중지), stress(캐시 끔) 결과 JSON 과 Grafana 캡처로 확인. 200 VU 까지 SLO 유지, 캐시로 p50 15.8→1.83ms, N+1 오류 0% | 요약 |
+| 2026-12-13 | S4 공격 대본(attack.py) | AI 대본이 VM 생성(1~2분)이 끝난 뒤에 owner 태그를 붙여서, 그 사이 before 청소 직원이 태그 없는 miner-1 을 삭제함(경쟁 조건). startvm=False 로 만들고 태그 후 시작하도록 수정. 기록: scenarios/s4-key-leak/trial-1 | AI 틀림 |
+| 2026-12-13 | S4 복구 절차 안내 | AI가 준 복구 순서에 setup-vip.sh 누락, 복구 확인도 DB를 안 거치는 /healthz 로 안내 → 새 app-2 가 약 5시간 503. ip route 와 lg-vip-route 부재로 발견, 절차 수정 | AI 틀림 |
+| 2026-12-13 | Grafana 부하 대시보드 만드는 법 | AI가 "Add visualization 버튼"으로 안내했으나 Grafana 13 에는 그 버튼이 없음(오른쪽 Add 창의 Panel 로 바뀜). 패널 6개를 손으로 만드는 대신 대시보드 JSON 파일을 만들어 Grafana API 로 올리는 방식으로 바꿈 → 저장소에 config/grafana/leakguard-load.json 이 남아 재현성도 확보 | AI 틀림 |
+| 2026-12-13 | N+1 그래프 해석 | 1.3K req/s 가짜 봉우리와 끊기지 않는 VU 선을 AI가 "같은 testid 재사용 + remote write 지표가 끝난 뒤 5분간 남는 현상"으로 설명. run-k6.sh 가 testid 뒤에 시작 시각(HHMM)을 붙이도록 수정, 캡처는 시험 구간에 맞춰 찍음 | AI 보완 |
+| 2026-12-13 | N+1 그래프 해석 | AI가 p95 52ms 봉우리(08:26)를 app-1 중지 순간으로 해석했으나, timeline(08:27:55 중지)과 대조하니 시험 시작 순간이었음. 실제 중지 구간에는 p95 변화 없음 | AI 틀림 |
+| 2026-12-13 | N+1 증거 보강 | CPU 패널로는 창구 중지가 안 보임(부하가 작아 CPU 0~5%). AI 제안으로 창구별 처리량 패널(lg_http_requests_total by instance) 추가 → 중지 2분 동안 app-1 선이 끊기고 app-2 가 약 2배가 되는 것을 확인 | 확인 |
+| 2026-12-13 | stress 병목 분석 | AI가 k6 결과(오류 22.8%), Grafana(VU 약 390 에서 평평), Nginx 로그(5xx 0건, "768 worker_connections are not enough")를 묶어 병목을 창구 동시 처리 수(1차) → Nginx 연결 한도(2차)로 판단. 창구 CPU 최대 약 70% 로 계산 능력은 여유가 있었음을 그래프로 확인 | 확인 |
+| 2026-12-13 | 범위 줄이기 | 채점 기준(안내서 6장)과 대조해 점수 영향 없는 작업을 AI와 함께 제외: GitHub Actions(Conftest 로 같은 2점), 시연 영상, S1 단독 재현(S1 주입을 MariaDB 정지로 대체), S4 배경 트래픽(N+1 실측으로 대체). 대신 병목 분석용 stress 시험 추가 | 결정 |
+| 2026-12-13 | HighCPU 알림 원인 분석 | 노트북 재시작 뒤 HighCPU(attacker, mon, worker, app-1) 발생. AI가 서버 시각(06:1x UTC)과 py3clean·unattended-upgrade 프로세스로 Ubuntu 자동 업데이트로 판단. 훈련 기간 apt-daily 타이머를 끔 | 확인 |
+| 2026-12-13 | 업데이트 끝날 때까지 기다리는 명령 | AI가 준 대기 명령이 끝나지 않는 구조였음: 검색어 unattended-upgr 가 항상 떠 있는 unattended-upgrade-shutdown 과 검색 명령 자신(bash -c)까지 잡음. 검색어를 "apt[.]systemd[.]daily" 로 바꿔 수정 | AI 틀림 |
+| 2026-12-13 | 위험 상태 발견 | 7-3 준비에서 청소 직원을 before 로 바꾼 채 자리를 비움. 상태 점검에서 SECURITY_MODE=before 를 발견해 즉시 after 로 되돌림(삭제 0건, terraform plan 변화 없음). 이후 "before 상태로 자리 비우지 않기"를 절차에 명시 | 확인 |

@@ -1,0 +1,11 @@
+{
+  "testid": "s1-before",
+  "profile": "steady",
+  "source": "참고용(불완전): Prometheus 재계산 (k6 연결이 끊겨 요약 파일 미생성), 구간 15:49:13~15:59:13 KST",
+  "requests": 8016,
+  "failed": 311,
+  "error_rate_pct": 3.88,
+  "p50_ms": 2.11,
+  "p95_ms": 31.22,
+  "slo_pass": false
+}

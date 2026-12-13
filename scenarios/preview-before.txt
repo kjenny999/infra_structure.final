@@ -1,0 +1,14 @@
+이름                                 종류   owner           보호   평소 before   DB 장애 시 before
+lg-app-1-32231091                  vm   team-dashboard  O    -           -
+lg-app-2-32231091                  vm   team-dashboard  -    -           -
+lg-attacker-1-32231091             vm   team-platform   -    -           -
+lg-broker-1-32231091               vm   team-platform   -    -           -
+lg-db-1-32231091                   vm   -               O    -           -
+lg-db-2-32231091                   vm   -               O    -           삭제
+lg-k6-1-32231091                   vm   team-platform   -    -           -
+lg-lb-1-32231091                   vm   -               O    -           삭제
+lg-mon-1-32231091                  vm   team-platform   -    -           -
+lg-worker-1-32231091               vm   team-platform   -    -           -
+
+보호 목록 4개: lg-app-1-32231091, lg-db-1-32231091, lg-db-2-32231091, lg-lb-1-32231091
+평소 before 삭제 0개 / DB 장애 시 before 삭제 2개

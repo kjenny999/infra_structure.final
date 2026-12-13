@@ -94,13 +94,20 @@ class ViaBroker:
             self.token, self.expires = r.json()["token"], time.time() + r.json()["expires_in"]
         return {"Authorization": f"Bearer {self.token}"}
 
+    def _get(self, path):
+        r = requests.get(f"{self.url}{path}", headers=self._headers(), timeout=30)
+        if r.status_code == 401:  # broker 가 재시작돼 토큰이 사라졌으면 새로 받아 한 번 더
+            self.expires = 0
+            r = requests.get(f"{self.url}{path}", headers=self._headers(), timeout=30)
+        return r
+
     def vms(self):
-        r = requests.get(f"{self.url}/vms", headers=self._headers(), timeout=30)
+        r = self._get("/vms")
         r.raise_for_status()
         return r.json()["vms"]
 
     def volumes(self):
-        r = requests.get(f"{self.url}/volumes", headers=self._headers(), timeout=30)
+        r = self._get("/volumes")
         r.raise_for_status()
         return r.json()["volumes"]
 

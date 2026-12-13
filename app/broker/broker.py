@@ -31,6 +31,10 @@ TOKENS = {}  # 토큰 -> 만료 시각
 
 app = Flask(__name__)
 REQUESTS = Counter("lg_broker_requests_total", "broker 요청", ["action", "result"])
+# 시계열을 0 으로 미리 만든다: 처음 생긴 시계열의 첫 증가분은 increase() 가 세지 못하기 때문
+for _a in ("token", "list_vms", "list_volumes", "stop_vm", "delete_volume", "not_in_allowlist"):
+    for _r in ("200", "401", "403", "502"):
+        REQUESTS.labels(_a, _r)
 
 
 def audit(action, target, result, detail=""):
@@ -165,4 +169,4 @@ def metrics():
 def everything_else(anything):
     """허용 목록에 없는 모든 요청: 토큰이 있으면 403(금지), 없으면 401."""
     code = 403 if authed() else 401
-    return refuse(anything, "-", code, "not in allowlist")
+    return refuse("not_in_allowlist", anything, code, "not in allowlist")

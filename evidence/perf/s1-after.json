@@ -1,0 +1,13 @@
+{
+  "testid": "s1-after",
+  "profile": "steady",
+  "requests": 21454,
+  "rps": 29.75,
+  "p50_ms": 2.05,
+  "p95_ms": 39.97,
+  "p99_ms": 44.31,
+  "max_ms": 489.76,
+  "error_rate_pct": 1.64,
+  "cache_hit_pct": 87.64,
+  "slo_pass": false
+}

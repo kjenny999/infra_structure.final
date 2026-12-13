@@ -1,0 +1,13 @@
+{
+  "testid": "s1-before-recovered",
+  "profile": "steady",
+  "requests": 5367,
+  "rps": 29.62,
+  "p50_ms": 2.04,
+  "p95_ms": 38.76,
+  "p99_ms": 45.77,
+  "max_ms": 507.38,
+  "error_rate_pct": 0,
+  "cache_hit_pct": 89.29,
+  "slo_pass": true
+}
