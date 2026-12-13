@@ -29,3 +29,4 @@
 | 2026-12-13 | HighCPU 알림 원인 분석 | 노트북 재시작 뒤 HighCPU(attacker, mon, worker, app-1) 발생. AI가 서버 시각(06:1x UTC)과 py3clean·unattended-upgrade 프로세스로 Ubuntu 자동 업데이트로 판단. 훈련 기간 apt-daily 타이머를 끔 | 확인 |
 | 2026-12-13 | 업데이트 끝날 때까지 기다리는 명령 | AI가 준 대기 명령이 끝나지 않는 구조였음: 검색어 unattended-upgr 가 항상 떠 있는 unattended-upgrade-shutdown 과 검색 명령 자신(bash -c)까지 잡음. 검색어를 "apt[.]systemd[.]daily" 로 바꿔 수정 | AI 틀림 |
 | 2026-12-13 | 위험 상태 발견 | 7-3 준비에서 청소 직원을 before 로 바꾼 채 자리를 비움. 상태 점검에서 SECURITY_MODE=before 를 발견해 즉시 after 로 되돌림(삭제 0건, terraform plan 변화 없음). 이후 "before 상태로 자리 비우지 않기"를 절차에 명시 | 확인 |
+| 2026-12-13 | restore.sh | AI 스크립트가 root 전용(700) 백업 폴더의 파일 패턴을 sudo 밖에서 풀어 백업을 못 찾고, 빈 경로로 sudo cat 이 입력을 기다리며 멈춤. sh -c 안에서 찾도록 수정 + 못 찾으면 작업 전에 종료하도록 보호 | AI 틀림 |

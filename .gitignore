@@ -23,3 +23,5 @@ id_rsa
 __pycache__/
 *.pyc
 node_modules/
+# DB 백업 파일
+*.sql.gz
