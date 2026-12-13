@@ -105,15 +105,16 @@ flowchart LR
   MON -. "9100 / 8000 / 9000 수집" .-> SVC
 ```
 
-[그림 자리. 위 Mermaid 구성도를 GitHub에서 렌더링한 화면을 캡처해서 PDF에 넣기. GitHub 화면에서는 이 코드 블록이 그대로 그림으로 보이므로 안내 문구만 지우면 된다.]
 그림 2-1. LeakGuard 전체 구성도. 서비스 8대는 terraform/ 루트에서, 공격자·부하 발생기·미끼 디스크는 terraform/sandbox/ 루트에서 따로 관리한다.
 
 구성도가 실제와 같은지는 terraform state list와 콘솔로 대조했다. state에는 본 단지 모듈 8개 인스턴스(app 2, broker, db_primary, db_replica, lb, monitor, worker)와 sandbox의 attacker, k6, 미끼 디스크가 있고(evidence/deploy/state-list.txt), 콘솔에도 lg- VM 10대가 같은 이름으로 떠 있다.
 
-[3-5의 두 번째 사진. 흰 배경의 Solid Cloud 콘솔 Instances 목록에 lg- 로 시작하는 VM 10대가 Running 으로 떠 있는 사진.]
+![콘솔의 lg- VM 10대](images/fig-05.png)
+
 그림 2-2. 콘솔의 lg- VM 10대. db-1만 Medium이고 나머지는 Small이다. 다른 과목 VM과 함께 총 14개 항목이 보인다.
 
-[3-5의 세 번째 사진. VS Code 에서 state-list.txt 를 열어 data 소스, module.app, module.db_primary, cloudstack_disk.decoy 등이 줄줄이 보이는 사진.]
+![terraform state list 결과(evidence/deploy/state-list](images/fig-06.png)
+
 그림 2-3. terraform state list 결과(evidence/deploy/state-list.txt). 구성도의 서버와 state의 자원이 하나씩 대응된다.
 
 ### 2.2 서버별 역할과 네트워크 경계
@@ -133,10 +134,12 @@ flowchart LR
 
 점검은 내 PC에서 bash의 /dev/tcp로 각 포트를 두드려 보는 방식으로 했다. 처음에는 nc로 점검했는데, Windows Git Bash에 nc가 없어서 명령이 실패한 것이 "막힘"으로 찍혀 lb:80까지 막힌 것처럼 보였다(7장 AI 기록에 남김). 아래는 고친 뒤의 결과다.
 
-[4-4의 첫 번째 사진. 검은 터미널에 lb:80 열림, app:8000·db:3306·broker:9000 막힘이 찍힌 사진.]
+![내 PC에서 본 포트 점검](images/fig-23.png)
+
 그림 2-4. 내 PC에서 본 포트 점검. 밖에서 닿는 곳은 정문 80번뿐이다.
 
-[4-6의 두 번째 사진. 비밀번호로 SSH 접속을 시도했다가 Permission denied (publickey) 가 나온 사진.]
+![SSH 비밀번호 로그인 차단 확인](images/fig-37.png)
+
 그림 2-5. SSH 비밀번호 로그인 차단 확인.
 
 ### 2.3 정리 판단 규칙
@@ -156,7 +159,8 @@ flowchart LR
 
 태그와 보호 목록을 나눈 이유는 간단하다. 태그는 자원에 붙은 메모라서 키를 가진 사람이면 누구나 바꿀 수 있다. IAM이 없으니 태그 수정만 따로 막을 방법도 없다. 그래서 태그는 비용 배분(Inform)에만 쓰고, "지워도 되나"의 최종 판단은 키로는 못 바꾸는 DB의 보호 목록에 맡겼다. DB에도 최소 권한을 걸어서, worker용 계정(lg_worker)은 보호 목록을 읽을 수만 있고 지우려 하면 ERROR 1142로 거부된다.
 
-[5-1의 첫 번째 사진. db-2 에서 lg_worker 로 protected 건수 4 를 조회하고, DELETE 를 시도하자 ERROR 1142 가 나온 사진.]
+![보호 목록 4건과 worker DB 계정의 삭제 거부](images/fig-40.png)
+
 그림 2-6. 보호 목록 4건과 worker DB 계정의 삭제 거부.
 
 ### 2.4 대안 비교와 트레이드오프
@@ -198,7 +202,6 @@ flowchart LR
   A1 -. "응답 없음 / 502·503" .-> NX["max_fails 2회 → 5초 제외<br/>proxy_next_upstream 으로 다른 창구에 재시도"]
 ```
 
-[그림 자리. 3.1 요청 처리 흐름도. Mermaid 렌더링 화면을 캡처해서 넣기.]
 그림 3-1. 요청 처리 흐름. 창구 하나가 응답하지 않으면 정문이 다른 창구로 다시 보내고, 두 번 실패한 창구는 5초 동안 제외한다.
 
 ### 3.2 정리 흐름 (개선 후)
@@ -220,29 +223,34 @@ flowchart TD
   CS --> REC["장부 actions 기록<br/>(기록 못 하면 삭제 안 함)"]
 ```
 
-[그림 자리. 3.2 정리 흐름도. Mermaid 렌더링 화면을 캡처해서 넣기.]
 그림 3-2. 개선 후 정리 흐름. 판단 단계마다 "모르면 멈춘다"가 기본이다.
 
 평소 동작은 미끼 디스크로 확인했다. sandbox에서 어디에도 안 붙은 5GiB 디스크를 하나 만들어 두면, after 모드 worker가 10분 뒤 broker를 거쳐 지운다.
 
-[5-4의 첫 번째 사진. 콘솔 Volumes 에 lg-decoy-disk 가 Allocated, 5 GiB, DATADISK 로 보이는 사진.]
+![정리 대상으로 만든 미끼 디스크](images/fig-46.png)
+
 그림 3-3. 정리 대상으로 만든 미끼 디스크.
 
-[5-4의 두 번째 사진. worker 로그에 모드 after 로 출근한 뒤 lg-decoy-disk 를 "안 붙은 디스크 10분 방치" 사유로 삭제한 줄이 있는 사진.]
+![after 모드 worker가 broker를 거쳐 미끼 디스크를 정리한 로그](images/fig-47.png)
+
 그림 3-4. after 모드 worker가 broker를 거쳐 미끼 디스크를 정리한 로그.
 
-[5-4의 세 번째 사진. 콘솔 Volumes 목록에서 미끼 디스크가 사라진 사진.]
+![정리 후 볼륨 목록](images/fig-48.png)
+
 그림 3-5. 정리 후 볼륨 목록.
 
 broker는 허용 목록 밖의 요청을 모두 거부한다. 아래는 worker 자리에서 broker를 차례로 두드려 본 결과다. 토큰 없이 조회하면 401, 토큰으로 조회하면 lg- VM 10대가 보이고, VM 생성과 태그 삭제는 403, 서비스 인프라(db-1) 정지도 거부 목록에 걸려 403이다.
 
-[5-3의 첫 번째 사진. broker 시험 ①~⑤ 결과로 401, lg- VM 10대, 403, 403, db-1 정지 403 이 찍힌 사진.]
+![broker 권한 시험](images/fig-43.png)
+
 그림 3-6. broker 권한 시험.
 
-[5-3의 두 번째 사진. audit.jsonl 마지막 줄들에 list_vms 401, token 200, list_vms 200, vm/create 403, tags/delete 403, stop_vm lg-db-1 403 deny list 가 기록된 사진.]
+![broker 감사 로그](images/fig-44.png)
+
 그림 3-7. broker 감사 로그. 성공과 거부가 모두 남는다.
 
-[5-3의 세 번째 사진. 내 PC 에서 broker:9000 에 접속을 시도했지만 막힘으로 나온 사진.]
+![broker는 밖에서 보이지 않는다](images/fig-45.png)
+
 그림 3-8. broker는 밖에서 보이지 않는다.
 
 ### 3.3 배포 흐름
@@ -259,12 +267,12 @@ flowchart LR
   SEC --> DEP["deploy-api · deploy-broker · deploy-worker"]
 ```
 
-[그림 자리. 3.3 배포 흐름도. Mermaid 렌더링 화면을 캡처해서 넣기.]
 그림 3-9. 배포 흐름. 비밀은 Terraform과 저장소를 한 번도 거치지 않는다.
 
 GitHub Actions 파이프라인은 만들지 않았다. 채점 기준이 "Policy as Code 또는 파이프라인"이라 Conftest로 같은 항목을 채웠고, 남는 시간을 병목 분석 시험에 썼다. 대신 위 검사들은 모두 스크립트(scripts/run-checkov.sh, run-tflint.sh, policy-check.sh)로 만들어 누가 돌려도 같은 결과가 나오게 했다.
 
-[1-4의 첫 번째 사진. git commit -m "should be blocked" 를 했더니 gitleaks 가 leaks found: 1 을 내고 한국어 pre-commit 안내와 함께 커밋을 멈춘 사진.]
+![gitleaks pre-commit 훅이 비밀이 든 커밋을 막는 모습](images/fig-01.png)
+
 그림 3-10. gitleaks pre-commit 훅이 비밀이 든 커밋을 막는 모습.
 
 ---
@@ -275,10 +283,12 @@ GitHub Actions 파이프라인은 만들지 않았다. 채점 기준이 "Policy 
 
 루트 모듈은 모듈을 부르는 일만 하고, 조회한 값(zone, template, offering)을 모듈에 넘긴다(9주차 구조). 모듈은 lb, app, database, worker, broker, monitor 6개다. DB는 크기가 달라서(db-1 Medium, db-2 Small) database 모듈을 두 번 불렀다. 시험용 서버(attacker, k6)와 미끼 디스크는 terraform/sandbox/라는 별도 루트로 나눴다. 시험용 자원을 지우거나 다시 만들어도 본 단지 state에는 손이 안 가게 하려는 것이다.
 
-[3-2의 첫 번째 사진. terraform fmt -recursive 와 terraform validate 가 Success 로 끝난 사진.]
+![모듈을 만든 직후의 형식·문법 검사](images/fig-02.png)
+
 그림 4-1. 모듈을 만든 직후의 형식·문법 검사.
 
-[3-3의 첫 번째 사진. terraform plan 결과로 Plan: 8 to add 와 outputs, infra_vm_names 가 보이는 사진.]
+![본 단지 plan](images/fig-03.png)
+
 그림 4-2. 본 단지 plan. 8대를 새로 만든다는 계획을 apply 전에 읽고 확인했다.
 
 | 변수 | 기본값 | 설명 |
@@ -297,22 +307,28 @@ GitHub Actions 파이프라인은 만들지 않았다. 채점 기준이 "Policy 
 
 본 단지를 통째로 지웠다가 다시 짓는 시간을 쟀다. 지우는 데 41.9초, 다시 만드는 데 2분 17.9초가 걸렸다. 설정까지 포함한 전체 재현은 scripts/bootstrap.sh 한 줄로 끝나도록 만들었고, 두 번 해 봤다(113초, 288초). 두 번째가 길었던 것은 IP가 바뀐 서버들에 다시 접속하면서 패키지 설치를 기다린 시간이 섞였기 때문이다.
 
-[3-5의 첫 번째 사진. 검은 배경에 Apply complete! Resources: 8 added 와 outputs, real 2m17.963s 가 보이는 사진.]
+![처음 만들 때의 apply](images/fig-04.png)
+
 그림 4-3. 처음 만들 때의 apply.
 
-[3-5의 여섯 번째 사진. Destroy complete! Resources: 8 destroyed 와 real 0m41.936s 가 보이는 사진.]
+![본 단지 destroy, 41](images/fig-09.png)
+
 그림 4-4. 본 단지 destroy, 41.9초.
 
-[3-5의 일곱 번째 사진. 다시 apply 해서 Apply complete! Resources: 8 added 와 real 2m17.857s 가 보이는 사진.]
+![다시 apply, 2분 17](images/fig-10.png)
+
 그림 4-5. 다시 apply, 2분 17.9초.
 
-[4-6의 첫 번째 사진. bootstrap.sh 가 끝나고 "원상복구 끝: 113초" 가 찍힌 사진.]
+![설정까지 원상복구, 113초](images/fig-36.png)
+
 그림 4-6. 설정까지 원상복구, 113초.
 
-[4-6의 세 번째 사진. 다시 지은 뒤의 Apply complete 8 added, real 2m21.494s 와 새로 받은 IP 목록이 보이는 사진.]
+![두 번째 재현의 apply, 2분 21](images/fig-38.png)
+
 그림 4-7. 두 번째 재현의 apply, 2분 21.5초.
 
-[4-6의 네 번째 사진. 두 번째 bootstrap 결과 "원상복구 끝: 288초" 가 찍힌 사진.]
+![두 번째 원상복구, 288초](images/fig-39.png)
+
 그림 4-8. 두 번째 원상복구, 288초.
 
 재현하면서 실제로 문제가 하나 나왔다. 다시 지으면 IP가 바뀌는데, Grafana 주소도 바뀐 것을 처음에 몰라 접속이 안 됐다. terraform output으로 새 주소를 받아 다시 연결했고, 이후로는 IP를 적어 두지 않고 매번 output에서 읽게 스크립트를 바꿨다.
@@ -321,17 +337,20 @@ GitHub Actions 파이프라인은 만들지 않았다. 채점 기준이 "Policy 
 
 Terraform state에는 변수 값이 평문으로 남는다. 그래서 서버에 넣는 비밀(DB 비밀번호, broker의 클라우드 키, worker 출입 암호, 복제·Keepalived 비밀번호)은 Terraform을 아예 거치지 않게 했다. 값은 저장소 밖 ~/.leakguard.env에만 있고, scripts/put-secret.sh가 SSH로 서버의 파일 하나에 root 600으로 써 넣는다. Terraform이 받는 비밀은 provider 인증용 api_key, secret_key뿐이고, 이것도 sensitive 변수로 표시해 환경 변수로만 넣는다. .gitignore로 *.tfstate, terraform.tfvars, plan.json, .env를 막았고, 저장소에는 terraform.tfvars.example만 있다.
 
-[8-5의 첫 번째 사진. fmt-validate.txt 내용으로 fmt 통과, validate Success, 저장소의 변수 파일은 example 뿐, state 0개, .gitignore 차단 항목, TF_VAR_api_key·TF_VAR_secret_key 가 보이는 사진.]
+![형식 검사, 문법 검사, 변수 분리 상태를 한 번에 확인한 결과(evidence/static-analysis/fmt-validate](images/fig-93.png)
+
 그림 4-9. 형식 검사, 문법 검사, 변수 분리 상태를 한 번에 확인한 결과(evidence/static-analysis/fmt-validate.txt).
 
 ### 4.4 정적 분석 (Checkov, TFLint)
 
 Checkov 3.4.14를 돌렸더니 읽은 자원이 0개로 나왔다. 처음에는 실행이 잘못된 줄 알았는데, JSON 요약을 뜯어 보니 Checkov에 CloudStack 공급자용 정책이 아예 없어서 적용할 검사가 없었던 것이다. 비밀 검사(secrets)는 0건으로 통과했다. 도구 한계를 그냥 넘기지 않고 범용 규칙을 쓰는 TFLint 0.55.1을 추가로 돌렸다.
 
-[8-3의 첫 번째 사진. run-checkov.sh before 실행 중 debconf 경고가 길게 나오고 checkov 3.4.14 설치 후 [3/3] 검사로 넘어가는 사진.]
+![Checkov 준비 과정](images/fig-88.png)
+
 그림 4-10. Checkov 준비 과정. debconf 경고는 설치 중 터미널이 없어서 나는 메시지라 결과와 상관없다.
 
-[8-3의 두 번째 사진. Checkov 결과 "읽은 자원 0개, 통과 0, 실패 0" 과 결과 파일 경로가 보이는 사진.]
+![Checkov 조치 전 결과](images/fig-89.png)
+
 그림 4-11. Checkov 조치 전 결과. CloudStack 정책이 없어 적용된 검사가 0개다.
 
 TFLint는 Warning 10건, Notice 49건을 냈다. Warning은 모두 고쳤고 Notice는 이유를 적고 남겼다.
@@ -343,7 +362,8 @@ TFLint는 Warning 10건, Notice 49건을 냈다. Warning은 모두 고쳤고 Not
 | terraform_required_version (모듈 6개) | Warning | required_version >= 1.6.0 추가 | 다른 버전으로 실행할 때의 문제를 미리 막는다 |
 | terraform_documented_variables·outputs | Notice | 남김 | 동작·보안 영향이 없는 문서화 권고. 변수 뜻은 README와 부록으로 대신한다 |
 
-[8-3의 세 번째 사진. run-checkov.sh after 와 run-tflint.sh after 결과로 Notice 목록이 이어지고 마지막에 "TFLint Warning: 10 → 0 / Notice: 49 → 49" 가 찍힌 사진.]
+![조치 후 결과](images/fig-90.png)
+
 그림 4-12. 조치 후 결과. Warning 10 → 0.
 
 조치 후 validate는 통과했고, terraform plan은 루트와 sandbox 모두 No changes였다. 코드를 정리했지만 실제 인프라는 바뀌지 않았다는 뜻이다.
@@ -359,10 +379,12 @@ Checkov가 못 해 주는 검사를 서비스 규칙으로 직접 썼다(terrafo
 
 plan을 JSON으로 바꿔 검사하는데, plan 파일에는 변수 값이 들어갈 수 있어서 검사 직후 바로 지우게 했다. 규칙이 진짜 잡는지 보려고 이름이 test-no-prefix이고 태그가 없고 expunge가 false인 VM을 plan에만 넣어 봤고, 3건이 모두 FAIL로 걸렸다. 예시를 지운 뒤에는 다시 통과했다.
 
-[8-4의 첫 번째 사진. policy-check.sh pass 결과 terraform 과 terraform/sandbox 모두 3 tests, 3 passed 이고 계획서 파일 0개 남음이 보이는 사진.]
+![현재 코드는 두 루트 모두 정책 통과](images/fig-91.png)
+
 그림 4-13. 현재 코드는 두 루트 모두 정책 통과.
 
-[8-4의 두 번째 사진. 위반 예시를 넣은 plan 에서 LG-1 이름, LG-1 태그, LG-2 완전 삭제 3건이 FAIL 로 찍히고 위반 예시 파일이 삭제된 사진.]
+![위반 예시를 넣었을 때 3건 모두 실패](images/fig-92.png)
+
 그림 4-14. 위반 예시를 넣었을 때 3건 모두 실패.
 
 ---
@@ -373,7 +395,8 @@ plan을 JSON으로 바꿔 검사하는데, plan 파일에는 변수 값이 들�
 
 부하는 sandbox의 k6-1(k6 v2.4.0)에서 정문으로 보냈다. VPN을 거치지 않으니 내 PC 회선이 먼저 막히는 일이 없다. 대본(load/lg.js)은 팀별 비용 60%, 요약 30%, 첫 화면 10%로 섞었다. 결과는 k6가 Prometheus로 바로 보내게 해서 Grafana 대시보드(config/grafana/leakguard-load.json)로 봤다.
 
-[6-1의 첫 번째 사진. Grafana "LeakGuard 부하" 대시보드에 smoke 시험의 초당 요청 수, p95, 오류율, 동시 손님 수 패널이 보이는 사진.]
+![부하 대시보드와 smoke 시험](images/fig-49.png)
+
 그림 5-1. 부하 대시보드와 smoke 시험.
 
 | 시험 | 최대 손님 / 목표 | 요청 수 | 초당 요청 | p50 | p95 | 오류율 | 캐시 적중 | SLO |
@@ -384,20 +407,24 @@ plan을 JSON으로 바꿔 검사하는데, plan 파일에는 변수 값이 들�
 | N+1 (app-1 2분 중지) | 30명 | 10,773 | 29.83 | 2.11ms | 27.78ms | 0% | 88.9% | 합격 |
 | stress, 캐시 끔 | 초당 1,000건 | 330,975 | 459.16 | 23.79ms | 1,451.87ms | 22.81% | 0% | 불합격 |
 
-[6-2의 첫 번째 사진. baseline 시험 그래프로 손님 10명, 초당 약 10건, p95 약 27ms 가 보이는 사진.]
+![baseline](images/fig-50.png)
+
 그림 5-2. baseline.
 
-[6-2의 두 번째 사진. step-cache-on 그래프로 초당 약 200건까지 올라가도 p95 26~27ms, 오류 0% 인 사진.]
+![계단식 부하, 캐시 켬](images/fig-51.png)
+
 그림 5-3. 계단식 부하, 캐시 켬.
 
-[6-2의 세 번째 사진. step-cache-off 그래프로 p95 25~33ms 와 창구 CPU 약 27% 가 보이는 사진.]
+![계단식 부하, 캐시 끔](images/fig-52.png)
+
 그림 5-4. 계단식 부하, 캐시 끔.
 
 캐시를 켜면 요청 10건 중 약 9건이 정문에서 바로 끝난다. p50이 15.80ms에서 1.83ms로 약 8.6배 빨라졌고, 최대 응답도 116.7ms에서 65.3ms로 줄었다. 그런데 p95는 두 경우 모두 약 27ms로 거의 같았다. 처음엔 이상하다고 생각했는데, 캐시 유효 시간이 10초라 약 10%는 결국 창구까지 가고, p95가 바로 그 "창구까지 간 요청"의 처리 시간이라서 그렇다. 200명까지 이 값이 변하지 않았다는 건 창구가 아직 포화되지 않았다는 뜻이다.
 
 한계를 보려고 캐시를 끄고 쉬지 않고 요청을 밀어 넣는 stress 시험을 했다(초당 100 → 300 → 600 → 1,000건, 계단마다 2분). 계획한 331,500건 중 99.8%를 실제로 보냈으니 부하 발생기 쪽이 아니라 서버 쪽 한계를 본 것이다.
 
-[6-2의 여섯 번째 사진. stress-cache-off 그래프로 08:47 무렵부터 p95 가 500ms 를 넘고 오류율이 최대 약 50% 까지 오르며 VU 가 약 390 에서 평평해지는 사진.]
+![stress 시험](images/fig-55.png)
+
 그림 5-5. stress 시험. 초당 400~500건 구간에서 무릎이 꺾인다.
 
 | 계단 (초당) | p95 | 오류율 | 창구 CPU | 판정 |
@@ -414,88 +441,109 @@ plan을 JSON으로 바꿔 검사하는데, plan 파일에는 변수 값이 들�
 
 N+1은 손님 30명을 보내는 중에 app-1을 2분 동안 멈춰서 확인했다. CPU 그래프로는 부하가 작아 차이가 안 보여서 창구별 처리량 패널을 추가했더니, 멈춘 2분 동안 app-1 선이 끊기고 app-2가 약 두 배를 받는 게 보였다. 손님 쪽 오류는 0건, p95도 27.78ms 그대로였다. 창구 1대로 초당 30건을 오류 없이 받았고, stress 결과(2대로 초당 300건)를 보면 1대로도 75 RPS는 충분하다고 추정한다.
 
-[6-2의 네 번째 사진. 창구별 처리량 패널에서 08:28~08:30 사이 app-1 선이 끊기고 app-2 선이 약 두 배로 올라간 사진.]
+![N+1 시험의 창구별 처리량](images/fig-53.png)
+
 그림 5-6. N+1 시험의 창구별 처리량.
 
-[6-2의 다섯 번째 사진. 터미널에 n1-app1-down 결과 JSON 과 08:27:55 중지, 08:29:57 시작, active 가 찍힌 사진.]
+![N+1 시험의 시각 기록과 결과 파일](images/fig-54.png)
+
 그림 5-7. N+1 시험의 시각 기록과 결과 파일.
 
 ### 5.2 페일오버 (N+1, DB VIP)
 
 DB VIP를 설정하기 전에 Shared Network에서 VIP가 실제로 동작하는지부터 손으로 시험했다. db-1에 주소를 붙이고 worker에서 경로를 잡아 ping이 되는지, db-2로 옮긴 뒤에도 되는지 확인했다. 학교 네트워크가 다른 학생들과 같이 쓰는 곳이라 안 될 수도 있다고 생각했는데 다행히 됐다.
 
-[3-5의 네 번째 사진. db-1 에서 ip addr add 192.168.77.10/32 를 하고 worker 에서 route add 후 ping 이 되는 사진.]
+![VIP 손 시험 1: db-1이 주소를 가진 상태](images/fig-07.png)
+
 그림 5-8. VIP 손 시험 1: db-1이 주소를 가진 상태.
 
-[3-5의 다섯 번째 사진. db-2 가 VIP 를 가져가 arping 을 보내고, worker 에서 neigh flush 후 ping 이 되는 사진.]
+![VIP 손 시험 2: db-2로 옮긴 상태](images/fig-08.png)
+
 그림 5-9. VIP 손 시험 2: db-2로 옮긴 상태.
 
 그다음 MariaDB 복제와 Keepalived를 올렸다. 복제는 GTID 방식이고 db-2는 read_only로 직접 쓰기를 막았다.
 
-[4-1의 첫 번째 사진. setup-replication.sh 출력으로 Slave_IO_Running Yes, Slave_SQL_Running Yes, Seconds_Behind_Master 0 이 보이는 사진.]
+![복제 설정 결과](images/fig-11.png)
+
 그림 5-10. 복제 설정 결과.
 
-[4-1의 두 번째 사진. db-1 에 repl_test 로 쓴 "hello from db-1" 이 db-2 에서 읽히는 사진.]
+![db-1에 쓴 값이 db-2에서 읽힌다](images/fig-12.png)
+
 그림 5-11. db-1에 쓴 값이 db-2에서 읽힌다.
 
-[4-1의 세 번째 사진. nobody 계정 접근이 거부되고 db-2 의 read_only 가 ON 인 사진.]
+![db-2 쓰기 금지 확인](images/fig-13.png)
+
 그림 5-12. db-2 쓰기 금지 확인.
 
-[4-2의 첫 번째 사진. setup-vip.sh 출력으로 db-1 MASTER(문패 있음), db-2 BACKUP, worker → VIP 3306 열림이 보이는 사진.]
+![Keepalived VIP 설정 결과](images/fig-14.png)
+
 그림 5-13. Keepalived VIP 설정 결과.
 
 Keepalived는 2초마다 MariaDB가 살아 있는지 보고(chk_mariadb), 두 번 연속 실패하면 우선순위를 20 낮춘다(110 → 90). 그러면 db-2(100)가 더 높아져 VIP를 가져간다. 실험은 worker에서 1초마다 VIP의 3306에 접속해 보면서 db-1의 MariaDB를 멈췄다.
 
-[4-2의 두 번째 사진. 05:08:08 에 db-1 MariaDB 를 멈추고 worker 쪽 반복 접속이 20:08:09~20:08:15 FAIL, 20:08:16 OK 로 바뀌는 사진.]
+![페일오버 실측](images/fig-15.png)
+
 그림 5-14. 페일오버 실측. 접속 실패가 약 8초 이어지다가 db-2로 붙는다.
 
-[4-2의 세 번째 사진. db-1 문패 없음, db-2 가 VIP 를 가진 사진.]
+![VIP가 db-2로 넘어간 상태](images/fig-16.png)
+
 그림 5-15. VIP가 db-2로 넘어간 상태.
 
-[4-2의 네 번째 사진. 05:13:27 MariaDB 를 다시 켜자 VIP 가 db-1 로 돌아오고 복제가 Yes/Yes 인 사진.]
+![복귀 후 VIP와 복제 상태](images/fig-17.png)
+
 그림 5-16. 복귀 후 VIP와 복제 상태.
 
-[4-2의 다섯 번째 사진. keepalived 일지에 db-1 BACKUP 20:08:16 → MASTER 20:13:17, db-2 MASTER 20:08:16 → BACKUP 20:13:17 이 찍힌 사진.]
+![Keepalived 상태 전환 일지](images/fig-18.png)
+
 그림 5-17. Keepalived 상태 전환 일지.
 
 전환은 이 시험에서 약 8초, S1 개선 후 재현에서는 keepalived 로그 기준 6초(복귀 5초)였다. 목표 10초 안에 들어온다.
 
 정문의 창구 분산과 헬스체크도 확인했다. 아래는 4단계에서 임시 백엔드로 한 시험이다.
 
-[4-3의 첫 번째 사진. curl 로 여러 번 요청하자 app-1, app-2 가 번갈아 답하는 사진.]
+![round-robin 분산](images/fig-19.png)
+
 그림 5-18. round-robin 분산.
 
-[4-3의 세 번째 사진. app-2 의 임시 백엔드를 멈추자 모든 요청을 app-1 이 받는 사진.]
+![창구 하나가 죽었을 때 남은 창구로만 보낸다](images/fig-21.png)
+
 그림 5-19. 창구 하나가 죽었을 때 남은 창구로만 보낸다.
 
-[4-3의 네 번째 사진. app-2 를 다시 켜자 다시 번갈아 답하는 사진.]
+![창구가 돌아오면 자동으로 다시 나눈다](images/fig-22.png)
+
 그림 5-20. 창구가 돌아오면 자동으로 다시 나눈다.
 
-(4-3의 두 번째 사진은 첫 번째와 같은 화면이라 보고서에는 넣지 않았다.)
 
 ### 5.3 관측과 SLI·SLO
 
 감시는 mon-1의 Prometheus가 모든 서버의 node_exporter(9100), 창구의 /metrics, broker의 /metrics, worker가 파일로 내놓는 지표를 모으고, Grafana로 본다. 처음 설정했을 때 수집 대상 10개 중 2개(k6, attacker)가 down이었는데, 방화벽 스크립트가 sandbox 서버에 mon의 9100 허용을 빠뜨렸기 때문이었다. 규칙을 추가해 10개 모두 up으로 만들었다.
 
-[4-5의 첫 번째 사진. 수집 대상 health 가 down 2, up 8 로 나온 사진.]
+![처음 수집 상태](images/fig-24.png)
+
 그림 5-21. 처음 수집 상태.
 
-[4-5의 두 번째 사진. down 인 대상이 lg-k6-1, lg-attacker-1 인 사진.]
+![down 대상 확인](images/fig-25.png)
+
 그림 5-22. down 대상 확인.
 
-[4-5의 세 번째 사진. setup-firewall.sh 의 sandbox 줄에 mon9100 을 추가하는 sed 명령 사진.]
+![방화벽 규칙 수정](images/fig-26.png)
+
 그림 5-23. 방화벽 규칙 수정.
 
-[4-5의 네 번째 사진. 수집 대상이 10 up 으로 바뀐 사진.]
+![수정 후 10개 모두 up](images/fig-27.png)
+
 그림 5-24. 수정 후 10개 모두 up.
 
-[4-5의 다섯 번째 사진. Grafana 데이터 소스 저장 후 "Successfully queried the Prometheus API" 가 뜬 사진.]
+![Grafana와 Prometheus 연결](images/fig-28.png)
+
 그림 5-25. Grafana와 Prometheus 연결.
 
-[4-5의 여섯 번째 사진. Node Exporter Full 대시보드에 lg-app-1 의 CPU, 메모리, 네트워크 그래프가 보이는 사진.]
+![서버 지표 대시보드(1860)](images/fig-29.png)
+
 그림 5-26. 서버 지표 대시보드(1860).
 
-[4-5의 일곱 번째 사진. Grafana Explore 에서 up 을 조회해 10개 대상이 모두 1 인 표 사진.]
+![Explore로 본 up 지표](images/fig-30.png)
+
 그림 5-27. Explore로 본 up 지표.
 
 알림 규칙은 7개를 만들었다. 서버 상태(InstanceDown, HighCPU), 서비스(ApiErrorRateHigh), 그리고 이 서비스에만 있는 보안 규칙 4개(BrokerDeniedBurst, WorkerHalted, WorkerBreakerTripped, CloudVmCountJump)다.
@@ -512,19 +560,24 @@ Keepalived는 2초마다 MariaDB가 살아 있는지 보고(chk_mariadb), 두 �
 
 알림이 실제로 울리는지 k6-1의 node_exporter를 멈춰서 시험했다. Normal → Pending → Firing으로 넘어가고, 다시 켜면 Normal로 돌아왔다.
 
-[4-5의 여덟 번째 사진. k6-1 에서 node_exporter 를 21:10:58 UTC 에 멈추고 21:13:16 UTC 에 다시 켠 명령 사진.]
+![알림 시험용 장애 주입](images/fig-31.png)
+
 그림 5-28. 알림 시험용 장애 주입.
 
-[4-5의 아홉 번째 사진. Alert rules 에서 leakguard-node 규칙이 Normal 인 사진.]
+![주입 전 Normal](images/fig-32.png)
+
 그림 5-29. 주입 전 Normal.
 
-[4-5의 열 번째 사진. InstanceDown 이 Pending 인 사진.]
+![Pending](images/fig-33.png)
+
 그림 5-30. Pending.
 
-[4-5의 열한 번째 사진. InstanceDown 이 Firing 인 사진.]
+![Firing](images/fig-34.png)
+
 그림 5-31. Firing.
 
-[4-5의 열두 번째 사진. InstanceDown 상세에 lg-k6-1 이 Firing 으로 보이는 사진.]
+![어느 서버인지까지 표시된다](images/fig-35.png)
+
 그림 5-32. 어느 서버인지까지 표시된다.
 
 SLI·SLO는 docs/slo.md에 정리했다. 일반 서비스의 가용성·지연 외에 "지우면 안 되는 서버를 지운 건수"를 안전성 SLI로 따로 뒀다. 이 서비스에서는 이게 가장 중요한 지표라고 생각했다.
@@ -553,19 +606,24 @@ S1 개선 전 한 번의 사고가 한 달 예산의 4분의 1 넘게 썼다. �
 
 db-2(복제본)에서 15분마다 mariadb-dump로 백업하고 하루치 96개를 보관한다. 복제본에서 백업하는 이유는 운영 DB(db-1)에 부담을 주지 않기 위해서다. 그런데 복제가 있으면 백업이 필요 없지 않냐는 질문에 답하려고, 일부러 복제로는 못 막는 사고를 골랐다. 백업 직후 보호 목록에 기록 2건을 더하고, "운영자 실수"로 db-1에서 보호 목록 표(protected)를 통째로 지웠다.
 
-[8-1의 첫 번째 사진. db-1 과 db-2 모두에서 "표 없음" 이 나오고 17:01:46 영향 기록이 찍힌 사진.]
+![db-1에서 지운 표가 복제로 db-2에서도 사라졌다](images/fig-83.png)
+
 그림 5-33. db-1에서 지운 표가 복제로 db-2에서도 사라졌다. 복제는 실수를 막지 못한다.
 
-[8-1의 두 번째 사진. worker 로그에 "보호 목록을 읽을 수 없음 → 정리 중단 (fail-closed)" 과 1146 Table doesn't exist 오류가 찍힌 사진.]
+![표가 없어지자 worker가 정리를 멈췄다](images/fig-84.png)
+
 그림 5-34. 표가 없어지자 worker가 정리를 멈췄다.
 
-[8-1의 세 번째 사진. Alert rules 에서 WorkerHalted 가 Firing 인 사진.]
+![삭제 1분 31초 뒤 WorkerHalted 알림](images/fig-85.png)
+
 그림 5-35. 삭제 1분 31초 뒤 WorkerHalted 알림.
 
-[8-1의 네 번째 사진. restore.sh 가 최근 백업 파일을 찾아 [1/4]~[4/4] 를 거쳐 db-1, db-2 모두 보호 목록 4개, 자원 4010개로 맞춰지고 "복원 걸린 시간: 4초" 가 찍힌 사진.]
+![백업으로 복원](images/fig-86.png)
+
 그림 5-36. 백업으로 복원. 원본(db-1)에 복원하면 복제로 db-2도 같이 맞춰진다.
 
-[8-1의 다섯 번째 사진. 백업 뒤 기록 0건, /api/summary 8회 200, worker 스캔 재개, 복제 Yes/Yes 가 찍힌 사진.]
+![복원 후 확인](images/fig-87.png)
+
 그림 5-37. 복원 후 확인. 백업 뒤에 넣은 2건은 돌아오지 않았다(이것이 RPO).
 
 | 지표 | 목표 | 실측 |
@@ -599,10 +657,12 @@ RTO가 길어진 건 복원 스크립트 자체의 결함 때문이었다. 1차 
 
 훈련 전 상태는 아래와 같다. VM 10대가 모두 떠 있고 알림 규칙 7개가 모두 Normal이다.
 
-[7-1의 첫 번째 사진. 콘솔에 lg- VM 10대가 Running 인 사진.]
+![훈련 전 VM 목록](images/fig-56.png)
+
 그림 6-1. 훈련 전 VM 목록.
 
-[7-1의 두 번째 사진. Grafana Alert rules 에서 7개 규칙이 모두 Normal 인 사진.]
+![훈련 전 알림 상태](images/fig-57.png)
+
 그림 6-2. 훈련 전 알림 상태.
 
 ### 6.2 시나리오 1 (S4): 과권한 정리 키 유출
@@ -611,10 +671,12 @@ RTO가 길어진 건 복원 스크립트 자체의 결함 때문이었다. 1차 
 
 **1차 시도 (시행착오).** 처음 재현했을 때 예상과 다른 일이 생겼다. 공격 대본이 채굴 VM을 만들고 나서 owner 태그를 붙이게 되어 있었는데, VM이 만들어지는 1~2분 사이에 before 모드 청소 직원이 "태그 없는 VM"인 miner-1을 지워 버렸다. 공격자가 만든 서버를 우리 정리 도구가 먼저 지운 것이다. 웃긴 결과지만 생각해 보면 정상 배포에도 똑같이 생길 수 있는 위험이다. 태그를 스크립트로 나중에 붙이면 그 사이에 지워질 수 있다. 이 기록은 scenarios/s4-key-leak/trial-1에 남기고, 대본을 "정지 상태로 만들고 → 태그 붙이고 → 켜기" 순서로 고친 뒤 처음부터 다시 했다.
 
-[7-1의 세 번째 사진. 콘솔에서 lg-miner-1 이 Stopping, lg-miner-2 가 Starting 인 사진.]
+![1차 시도](images/fig-58.png)
+
 그림 6-3. 1차 시도. 만들어지던 miner-1이 지워지는 중이다.
 
-[7-1의 네 번째 사진. before 모드 worker 로그에 VM 11대 스캔 후 "delete lg-miner-1 (owner 태그 없음) → ok" 가 00:31:45 UTC 에 찍힌 사진.]
+![1차 시도의 worker 로그](images/fig-59.png)
+
 그림 6-4. 1차 시도의 worker 로그. 경쟁 조건으로 공격 VM이 먼저 지워졌다.
 
 **개선 전 재현 (2026-12-13 09:38~09:51 KST).**
@@ -634,22 +696,28 @@ RTO가 길어진 건 복원 스크립트 자체의 결함 때문이었다. 1차 
 | 09:51:15 | 복구 | 창구 2대 응답 확인 (잘못된 판단, 아래 참고) |
 | 15:24 무렵 | 복구 | app-2에 VIP 경로 설치 후 /api/summary 8회 200 (실제 완전 복구) |
 
-[7-2의 첫 번째 사진. 콘솔에서 lg-miner-1, lg-miner-2 가 Running/Starting 으로 새로 생긴 사진.]
+![유출 키로 만든 채굴 VM 2대](images/fig-60.png)
+
 그림 6-5. 유출 키로 만든 채굴 VM 2대.
 
-[7-2의 네 번째 사진. Alert rules 에서 CloudVmCountJump 가 Firing 인 사진.]
+![VM 수 급증 감지](images/fig-63.png)
+
 그림 6-6. VM 수 급증 감지.
 
-[7-2의 두 번째 사진. before worker 로그에 "delete lg-app-2-32231091 (owner 태그 없음) → ok" 가 00:42:31 UTC 에 찍힌 사진.]
+![태그가 지워진 app-2를 청소 직원이 삭제했다](images/fig-61.png)
+
 그림 6-7. 태그가 지워진 app-2를 청소 직원이 삭제했다.
 
-[7-2의 세 번째 사진. 콘솔 Events 에 DELETE_TAGS 2건, miner VM.CREATE·START, app-2 VM.DESTROY 와 ROOT 볼륨 삭제, 방화벽 규칙 회수가 이어진 사진.]
+![콘솔 Events로 본 공격과 삭제의 순서](images/fig-62.png)
+
 그림 6-8. 콘솔 Events로 본 공격과 삭제의 순서.
 
-[7-2의 다섯 번째 사진. Alert rules 에서 InstanceDown 이 2 instances 로 Firing 인 사진.]
+![app-2가 사라지면서 InstanceDown이 2개 수집 대상에서 울렸다](images/fig-64.png)
+
 그림 6-9. app-2가 사라지면서 InstanceDown이 2개 수집 대상에서 울렸다.
 
-[7-2의 여섯 번째 사진. 재발급 뒤 옛 키로 attack.py 를 실행하자 CloudStackApiException HTTP 401 "unable to verify user credentials" 가 나온 사진.]
+![키 재발급 후 유출 키는 더 이상 쓸 수 없다](images/fig-65.png)
+
 그림 6-10. 키 재발급 후 유출 키는 더 이상 쓸 수 없다.
 
 워커 로그의 삭제 시각(00:42:31 UTC = 09:42:31 KST)과 타임라인의 09:43:12는 41초 차이가 나는데, 타임라인은 내가 로그를 보고 버튼을 누른 시각이라서 그렇다.
@@ -679,26 +747,32 @@ RTO가 길어진 건 복원 스크립트 자체의 결함 때문이었다. 1차 
 | 16:33:22 | 감지 | BrokerDeniedBurst (2차 공격 후 1분 21초) |
 | 16:34:27 | 완화 | worker 출입 암호 교체, broker 재시작으로 기존 토큰 무효 (옛 토큰 401) |
 
-[7-3의 아홉 번째 사진. cp 로 가짜 키 파일을 저장소에 넣고 git commit 하자 gitleaks 가 leaks found: 2 를 내고 커밋 종료 코드 1 이 나온 사진.]
+![진짜 저장소에서는 커밋 단계에서 막힌다](images/fig-74.png)
+
 그림 6-11. 진짜 저장소에서는 커밋 단계에서 막힌다.
 
-[7-3의 열 번째 사진. attacker 서버에서 broker 9000 접속을 시도해 "막힘" 이 나온 사진.]
+![공격자 서버에서는 broker에 닿지도 못한다](images/fig-75.png)
+
 그림 6-12. 공격자 서버에서는 broker에 닿지도 못한다.
 
 여기서 더 나아가 "공격자가 worker까지 장악했다"고 가정했다. worker 안에서 클라우드 키를 찾아보고, worker의 출입 암호로 토큰을 받아 broker에 위험한 요청을 보냈다.
 
-[7-3의 열한 번째 사진. worker 에 클라우드 키 0개, 목록 조회 200, tags/delete·vm/create·vm/destroy 가 각각 4번씩 403 이고 "생성 0, 삭제 0, 태그 변경 0 (403 x 12)" 가 기록된 사진.]
+![worker를 장악해도 키는 0개이고, 조회 말고는 전부 거부된다](images/fig-76.png)
+
 그림 6-13. worker를 장악해도 키는 0개이고, 조회 말고는 전부 거부된다.
 
 1차 공격 때는 12건이 모두 막혔는데도 BrokerDeniedBurst가 울리지 않았다. 원인은 7장에 자세히 적었다(AI가 만든 지표 코드의 결함). 고친 뒤 2차 공격에서는 1분 21초 만에 울렸다.
 
-[7-3의 열두 번째 사진. Alert rules 에서 BrokerDeniedBurst 가 Firing 인 사진.]
+![2차 공격 후 BrokerDeniedBurst 감지](images/fig-77.png)
+
 그림 6-14. 2차 공격 후 BrokerDeniedBurst 감지.
 
-[7-3의 열세 번째 사진. broker 의 audit.jsonl 에서 not_in_allowlist 기록 수가 12 로 나온 사진.]
+![거부된 12건이 모두 감사 로그에 남았다(감사 기록률 100%)](images/fig-78.png)
+
 그림 6-15. 거부된 12건이 모두 감사 로그에 남았다(감사 기록률 100%).
 
-[7-3의 열네 번째 사진. 출입 암호를 새로 만들어 broker·worker 를 다시 배포하고, worker 에 클라우드 키 0, 옛 토큰으로 조회 시 401 이 나온 사진.]
+![자격증명 무력화](images/fig-79.png)
+
 그림 6-16. 자격증명 무력화. 감지 후 1분 5초.
 
 **전후 비교.**
@@ -738,25 +812,32 @@ RTO가 길어진 건 복원 스크립트 자체의 결함 때문이었다. 1차 
 | 15:59:46 | 복구 | terraform apply로 lb-1, db-2 재생성 |
 | 16:06:25 | 복구 | 서비스 정상 (새 lb, /api/summary 8회 200, 복제 Yes) |
 
-[7-3의 세 번째 사진. 주입 전 콘솔에 lb-1, db-2 를 포함한 lg- VM 10대가 Running 인 사진.]
+![주입 전 VM 목록](images/fig-68.png)
+
 그림 6-17. 주입 전 VM 목록.
 
-[7-3의 두 번째 사진. before worker 로그에 보호 목록 4개 → MySQL 접속 거부 경고 후 "빈 목록으로 계속 (fail-open)", 보호 목록 0개, "delete lg-db-2 (owner 태그 없음) → ok" 가 찍힌 사진.]
+![보호 목록을 못 읽자 빈 목록으로 보고 db-2를 지우는 worker](images/fig-67.png)
+
 그림 6-18. 보호 목록을 못 읽자 빈 목록으로 보고 db-2를 지우는 worker.
 
-[7-3의 다섯 번째 사진. Alert rules 에서 InstanceDown 이 2 instances 로 Firing 인 사진.]
+![lb-1과 db-2가 사라져 InstanceDown 발생](images/fig-70.png)
+
 그림 6-19. lb-1과 db-2가 사라져 InstanceDown 발생.
 
-[7-3의 일곱 번째 사진. 콘솔 Events 에 lg-db-2 VM.DESTROY Scheduled, Started 가 보이는 사진.]
+![db-2 파기 시작](images/fig-72.png)
+
 그림 6-20. db-2 파기 시작.
 
-[7-3의 여덟 번째 사진. 콘솔 Events 에 15:53:45~15:54:00 사이 db-2 와 lb-1 의 ROOT 볼륨 삭제, 방화벽 규칙 회수, VM.DESTROY Completed 가 이어진 사진.]
+![db-2와 lb-1이 연달아 완전히 지워졌다](images/fig-73.png)
+
 그림 6-21. db-2와 lb-1이 연달아 완전히 지워졌다.
 
-[7-3의 네 번째 사진. 콘솔 목록에서 lb-1, db-2 가 빠져 lg- VM 이 8대만 남은 사진.]
+![삭제 후 VM 목록](images/fig-69.png)
+
 그림 6-22. 삭제 후 VM 목록.
 
-[7-3의 여섯 번째 사진. Grafana 부하 대시보드 s1-before 에서 초당 약 30건이던 요청이 15:54 무렵 끊기고 오류율이 60% 넘게 치솟는 사진.]
+![개선 전 서비스 영향](images/fig-71.png)
+
 그림 6-23. 개선 전 서비스 영향. 정문이 사라지면서 요청이 실패하고, 곧 k6가 보내는 지표 자체가 끊긴다.
 
 타임라인의 "영향" 시각(15:54:41)은 내가 화면으로 확인하고 기록한 시각이다. worker 로그와 콘솔 Events를 보면 실제 삭제는 더 빨라서, db-2는 주입 37초 뒤(15:53:46), lb-1은 51초 뒤(15:54:00)에 지워졌다. 중단 시간 11분 44초는 기록 시각 기준이므로 실제 중단은 이보다 조금 더 길었다. 또 이 구간의 k6 결과 파일(evidence/perf/s1-before.json)은 정문이 사라지면서 k6 연결이 끊겨 Prometheus 값으로 다시 계산한 것이라 참고용으로만 쓴다.
@@ -781,13 +862,16 @@ RTO가 길어진 건 복원 스크립트 자체의 결함 때문이었다. 1차 
 | 16:44:52 | 완화 | db-1 MariaDB 재시작 |
 | 16:45:38 | 복구 | VIP db-1 복귀(복귀 5초), worker 재개, 복제 Yes, terraform plan No changes |
 
-[7-3의 열여섯 번째 사진. db-2 의 keepalived 일지에 07:39:20 UTC "Entering MASTER STATE" 가 찍힌 사진.]
+![주입 6초 뒤 db-2가 VIP를 가져갔다](images/fig-81.png)
+
 그림 6-24. 주입 6초 뒤 db-2가 VIP를 가져갔다.
 
-[7-3의 열다섯 번째 사진. Alert rules 에서 WorkerHalted 가 Firing 이고 나머지는 Normal 인 사진.]
+![worker가 지우는 대신 멈췄다는 알림](images/fig-80.png)
+
 그림 6-25. worker가 지우는 대신 멈췄다는 알림. InstanceDown은 울리지 않았다(지워진 서버가 없다).
 
-[7-3의 열일곱 번째 사진. Grafana 부하 대시보드 s1-after 에서 초당 약 30건이 끝까지 이어지고, 16:39~16:40 사이 오류율이 최대 약 46% 로 잠깐 튀었다가 0% 로 돌아오며, p95 는 40ms 안팎인 사진.]
+![개선 후 서비스 영향](images/fig-82.png)
+
 그림 6-26. 개선 후 서비스 영향. 요청은 끊기지 않았고 전환 직후 약 30초만 부분 오류가 있었다.
 
 worker 로그에는 주입 58초 뒤에 정리 중단이 찍혔고, 알림은 3분 12초 뒤에 확인됐다. 원래 기대한 건 "VIP로 db-2에서 보호 목록을 읽고 계속 정리하는 것"이었는데, 실제로는 읽기는 됐지만 db-2가 read_only라 정리 기록을 쓸 수 없어서 멈췄다. 기록 없이 지우는 것보다 멈추는 쪽이 이 서비스의 우선순위에 맞아서 이 동작을 그대로 받아들였고, 대신 "db-1만 멈춰도 정리가 멈춘다"를 남은 약점에 적었다.
@@ -831,15 +915,14 @@ Prometheus에 직접 물어보니 broker의 원래 카운터 값은 4로 올라�
 
 고친 방법은 두 가지다. 쓸 수 있는 결과 조합(동작 × 200·401·403·502)을 시작할 때 모두 0으로 만들어 두고, 허용 목록 밖의 요청은 경로 대신 not_in_allowlist라는 이름 하나로 기록했다. 다시 공격하니 1분 21초 만에 Firing이 됐다(그림 6-14). 이 일로 "알림 규칙을 만들었다"와 "알림이 실제로 울린다"는 전혀 다른 얘기라는 걸 알게 됐다. 4단계에서 InstanceDown을 일부러 울려 본 것처럼, 보안 알림도 공격을 넣어 실제로 울려 봐야 한다.
 
-[7-3의 열한 번째 사진(그림 6-13)과 열두 번째 사진(그림 6-14)을 다시 참조. 따로 넣을 사진은 없다.]
-
 같은 점검 중에 하나 더 찾았다. 공격이 없는데도 거부가 5건 있어서 worker 일지를 보니 매 바퀴 401이 나오고 있었다. 출입 암호를 바꾸고 broker를 재시작하면 기존 토큰이 모두 무효가 되는데, AI 코드의 worker는 401을 받아도 토큰을 새로 받지 않아서 옛 토큰이 만료될 때까지 최대 15분 동안 정리를 못 했다. 대응 절차가 정리 기능을 멈추게 하는 부작용이었다. 401이면 토큰을 다시 받아 한 번 재시도하도록 고쳤다.
 
 ### 7.3 사례 2: 자동 업데이트가 VIP 경로를 지웠다
 
 전혀 예상하지 못한 일이었다. 노트북을 껐다 켜고 돌아오니 HighCPU 알림이 attacker, mon, worker, app-1에서 Firing이었다. 시나리오 준비 중이었는데 아무것도 안 했으니 처음엔 당황했다. AI와 같이 서버 시각(06:1x UTC)과 프로세스 목록(unattended-upgrade, py3clean)을 보고 Ubuntu 자동 업데이트라고 판단했다. 이 판단은 맞았다.
 
-[7-3의 첫 번째 사진. Alert rules 의 leakguard-node 에서 HighCPU 가 1 instance 로 Firing 인 사진.]
+![아무 작업도 안 했는데 울린 HighCPU](images/fig-66.png)
+
 그림 7-1. 아무 작업도 안 했는데 울린 HighCPU. 원인은 Ubuntu 자동 업데이트였다.
 
 문제는 그다음이었다. 업데이트가 끝나기를 기다리는데 이번엔 WorkerHalted가 혼자 울렸다. ip route get으로 VIP 경로를 보니 VIP로 가는 길이 사라지고 기본 게이트웨이(10.0.0.1)로 나가고 있었다. 자동 업데이트가 systemd-networkd를 재시작하면서 setup-vip.sh가 손으로 넣은 VIP 경로를 지운 것이다. 그런데 경로를 넣는 lg-vip-route 서비스는 oneshot이라 한 번 실행하고 끝나서, 경로가 사라져도 서비스 상태는 계속 active로 보였다.
@@ -868,7 +951,8 @@ Prometheus에 직접 물어보니 broker의 원래 카운터 값은 4로 올라�
 
 Solid Cloud는 요금이 없어서 내부 단가표(config/pricing.yaml)로 추정했다. 시간당 Small 70원, Medium 140원, 디스크 0.3원/GB, IP 7원이고 실제 청구액이 아닌 가정이다. 서버 목록은 broker의 조회 결과를 그대로 썼다(scripts/cost-report.py → docs/cost.md).
 
-[8-6의 첫 번째 사진. cat docs/cost.md 결과로 서버별 비용 표, 핵심 숫자, 사고 비용, 10배 규모, 규모가 커질 때의 위험이 보이는 사진.]
+![비용 계산 결과](images/fig-94.png)
+
 그림 8-1. 비용 계산 결과.
 
 | 항목 | 값 | 계산 |
@@ -882,10 +966,12 @@ Solid Cloud는 요금이 없어서 내부 단가표(config/pricing.yaml)로 추�
 
 fail-closed로 정리가 멈춘 동안 새는 돈도 계산했다. 대시보드에 나오는 모의 데이터의 방치 자원 누수는 월 1,365,100원, 시간당 약 1,870원이다. S1 개선 후 재현에서 정리가 멈춘 시간(주입부터 복구까지 6분 24초)으로 따지면 약 200원이다. 운영 서버 2대를 지우고 서비스를 12분 가까이 멈추는 것과 200원을 맞바꾼 셈이다.
 
-[5-2의 첫 번째 사진. "LeakGuard: 팀별 클라우드 비용" 대시보드 상단에 전체 자원 4000개, 월 예상 134,740,480원, 방치 자원 200개, 월 1,365,100원 누수가 보이는 사진(app-1 응답).]
+![서비스 화면](images/fig-41.png)
+
 그림 8-2. 서비스 화면. 고객이 보는 "얼마가 새고 있나".
 
-[5-2의 두 번째 사진. 같은 대시보드를 app-2 가 응답한 사진.]
+![같은 화면을 다른 창구가 응답한 모습](images/fig-42.png)
+
 그림 8-3. 같은 화면을 다른 창구가 응답한 모습.
 
 **사용자가 10배(3,000명)가 되면.** 피크는 50 RPS × 10 = 500 RPS, 안전율 1.5를 곱하면 750 RPS다. 캐시 적중률이 89.6%라 창구까지 가는 건 약 78 RPS다. 캐시 없이 창구 2대가 버틴 한계가 약 300 RPS였으니 창구 수는 충분하다. 먼저 막히는 곳은 정문이다. stress에서 연결 한도 768이 먼저 찼으므로 worker_connections를 올리고 lb를 Medium으로 바꾼다. 캐시가 만료되는 순간(10초마다) 요청이 몰리는 것과 N+1 여유를 위해 창구를 1대 더한다(app_count = 3, 코드 한 줄). 추가 비용은 lb 사양 상향 시간당 70원과 창구 1대 83원으로 월 111,690원이고, 합계 월 647,510원, 사용자당 216원이 된다. 사용자당 비용은 지금의 약 12%로 떨어진다.
@@ -946,7 +1032,8 @@ scripts/backup.sh                                                   # db-2 에 1
 
 부트스트랩이 끝난 뒤 수집 대상이 모두 살아 있는지는 아래처럼 확인한다.
 
-[부록의 첫 번째 사진. sleep 20 후 Prometheus API 로 수집 대상 health 를 세어 10 "health":"up" 이 나온 사진.]
+![재현 후 수집 대상 10개 모두 up](images/fig-95.png)
+
 그림 A-1. 재현 후 수집 대상 10개 모두 up.
 
 ### B. 변수 목록
